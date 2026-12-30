@@ -10,7 +10,7 @@ Computations run on the device. A single recovery copy, including any imported C
 
 ## Classification
 
-Choose **Classification** above the canvas to load Penguins. Selecting a built-in dataset in the Dataset block also switches tasks. Changing the task preserves the layout and connections but resets results. Download the project before switching. To start over with no blocks, choose Clear. The [penguin activity](Classification.md) includes questions for a separate lab document.
+Choose **Classification** above the canvas to load Glass. Selecting a built-in dataset in the Dataset block also switches tasks. Changing the task preserves the layout and connections but resets results. Download the project before switching. To start over with no blocks, choose Clear. The [glass identification activity](Classification.md) includes questions for a separate lab document.
 
 Use a CSV with a text or numeric target containing 2–20 distinct classes. Select Classification before importing numeric class codes and verify the target in Select columns. A class needs at least two retained rows and both partitions need room for all classes. A seeded stratified split assigns at least one record per class to each partition while preserving the requested overall training count rounded down. Cleaning rules and training-only preprocessing are shared across tasks.
 
@@ -47,8 +47,8 @@ CSV limits are 2 MB, 5–10,000 records, 2–100 named columns, 30 levels per se
 
 ## Attribution
 
-Code and original teaching text are under the MIT license in LICENSE. The two UCI datasets retain their separate [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license.
+Code and original teaching text are under the MIT license in LICENSE. The three UCI datasets retain their separate [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license.
 
 - Schlimmer, J. (1985). [Automobile](https://doi.org/10.24432/C5B01C). UCI Machine Learning Repository. Added simplified column names, converted question marks to empty fields.
 - Yeh, I. (2018). [Real Estate Valuation](https://doi.org/10.24432/C5J30W). UCI Machine Learning Repository. Converted workbook to CSV, simplified headers and removed the row identifier.
-- Gorman, K. and Palmer Station LTER. [Palmer Penguins](https://allisonhorst.github.io/palmerpenguins/articles/intro.html), via Horst, Hill and Gorman. CC0. Original simplified CSV from the palmerpenguins project.
+- B. German (1987), Glass Identification, UCI Machine Learning Repository. ID omitted, headers added and type codes converted to labels. [Dataset](https://doi.org/10.24432/C5WW2P) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

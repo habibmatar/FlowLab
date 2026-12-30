@@ -42,7 +42,7 @@ $('task').onchange=e=>{
    p.features=p.features.filter(j=>j!==target)
    p.clean=p.clean.filter(j=>j!==target)
    p.settings={};p.model=modelList()[0];p.metrics=defaults()
-  }else source(task==='Classification'?'Penguins':'Automobiles')
+  }else source(task==='Classification'?'Glass':'Automobiles')
   sel=p.pos[0]?0:null;choose(null);changeGraph()
  }catch(err){e.target.value=p.task;notice(err.message)}
 }
@@ -62,7 +62,7 @@ function source(name,csv){
 }
 function reset(task='Regression'){
  p={version:1,pos:names.map(()=>null),links:edges.map(()=>false)}
- source(task==='Classification'?'Penguins':'Automobiles');sel=null;choose(null);auto=true;pending=null;draw()
+ source(task==='Classification'?'Glass':'Automobiles');sel=null;choose(null);auto=true;pending=null;draw()
 }
 function invalidate(){result=null;p.history=[];pending=null}
 function changeGraph(){invalidate();draw()}
@@ -223,7 +223,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&placing!==null)choo
 function options(list,val){return list.map(x=>'<option value="'+esc(x)+'" '+(val===x?'selected':'')+'>'+esc(x)+'</option>').join('')}
 function inspect(){
  const el=$('inspector'),i=sel
- if(i==null){el.innerHTML='<h2>'+(isClass()?'Predict a class':'Predict a price')+'</h2><p>'+(isClass()?'Use penguin measurements to predict species.':'Use automobile features to predict price.')+' Build a workflow from eight blocks. Train on some rows, then test on rows the model has never seen.</p><div class="tip">Drag a block anywhere or select a block and click the canvas. Connect two sockets with a drag or two clicks.</div><button id="start" class="primary">Add Dataset</button><button id="read">Take a quick tour</button>';$('start').onclick=()=>choose(0);$('read').onclick=quickTour;return}
+ if(i==null){el.innerHTML='<h2>'+(isClass()?'Predict a class':'Predict a price')+'</h2><p>'+(isClass()?'Use chemical measurements to predict the type of glass.':'Use automobile features to predict price.')+' Build a workflow from eight blocks. Train on some rows, then test on rows the model has never seen.</p><div class="tip">Drag a block anywhere or select a block and click the canvas. Connect two sockets with a drag or two clicks.</div><button id="start" class="primary">Add Dataset</button><button id="read">Take a quick tour</button>';$('start').onclick=()=>choose(0);$('read').onclick=quickTour;return}
  const n=partitionRows(data,p).keep.length
  const predictors=data.h.map((_,j)=>j).filter(j=>j!==p.target)
  let body=[
@@ -249,7 +249,7 @@ function inspect(){
    source(e.target.value);draw()
   }
   $('upload').onclick=()=>$('file').click()
-  $('preview').onclick=()=>modal('<h2>'+esc(p.name)+'</h2><p>First 20 rows · missing values shown as —</p>'+table(data.h,data.rows.slice(0,20)))
+  $('preview').onclick=previewData
  }
  if(i===1){
   function selectFeatures(next){
@@ -289,8 +289,26 @@ function inspect(){
  if(i===7)$('evaluate').onclick=()=>result?evaluation():run()
  if(i===4)$('model').onchange=e=>{p.model=e.target.value;result=null;draw()}
 }
+function previewData(){
+ const {h,rows}=data
+ // Keep ordinary classroom datasets in one table. Append large imports as students scroll.
+ const batch=Math.max(100,Math.floor(25000/(h.length+1)))
+ const numbered=(start,end)=>rows.slice(start,end).map((row,i)=>[start+i+1,...row])
+ modal('<h2>'+esc(p.name)+'</h2><p>'+rows.length.toLocaleString()+' rows · '+h.length+' columns · missing values shown as —</p>'+table(['Row',...h],numbered(0,batch)))
+ const scroller=$('modal').querySelector('.scroll')
+ scroller.style.maxHeight='60vh'
+ scroller.tabIndex=0
+ let shown=batch
+ if(shown<rows.length)scroller.onscroll=()=>{
+  if(scroller.scrollTop+scroller.clientHeight<scroller.scrollHeight-400)return
+  scroller.querySelector('tbody').insertAdjacentHTML('beforeend',tableRows(numbered(shown,shown+batch)))
+  shown+=batch
+  if(shown>=rows.length)scroller.onscroll=null
+ }
+}
+function tableRows(rows){return rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x??'—')+'</td>').join('')+'</tr>').join('')}
 function table(head,rows){
- return '<div class="scroll"><table><thead><tr>'+head.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ return '<div class="scroll"><table><thead><tr>'+head.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+tableRows(rows)+'</tbody></table></div>'
 }
 function download(name,body,type='text/plain'){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)

@@ -53,25 +53,25 @@ assert.deepEqual(regressionMetrics([[1,1,2,1],[2,3,0,3]]),{MAE:2,MSE:5,RMSE:Math
 assert.equal(regressionMetrics([[1,1,1,0],[2,1,1,0]])['R²'],null)
 assert.throws(()=>experiment(cars,{...config,target:0,model:'Poisson Regression'}),/nonnegative/)
 const {classifiers,classScores}=require('./classification')
-const penguins=parseCSV(datasets.Penguins)
-const penguinConfig={task:'Classification',target:0,features:[2,3,4,5],pct:70,model:'Logistic regression'}
-const hits=[101,99,101,101,99]
+const glass=parseCSV(datasets.Glass)
+const glassConfig={task:'Classification',target:glass.h.indexOf(lessons.Glass.target),features:Array.from(lessons.Glass.features,f=>glass.h.indexOf(f)),pct:70,model:'Logistic regression'}
+const hits=[42,39,48,41,32]
 let heldOut
 for(const [i,model] of Object.keys(classifiers).entries()){
- const config={...penguinConfig,model}
- const r=experiment(penguins,config)
- assert.equal(r.n,239)
- assert.equal(r.removed,2)
- assert.equal(r.scores.length,103)
- assert.equal(r.metrics.Accuracy,hits[i]/103)
- assert.deepEqual(r.perClass.map(r=>r.count),[45,21,37])
+ const config={...glassConfig,model}
+ const r=experiment(glass,config)
+ assert.equal(r.n,149)
+ assert.equal(r.removed,0)
+ assert.equal(r.scores.length,65)
+ assert.equal(r.metrics.Accuracy,hits[i]/65)
+ assert.deepEqual(r.perClass.map(r=>r.count),[4,21,9,23,3,5])
  const records=r.scores.map(r=>r[0])
  if(heldOut)assert.deepEqual(records,heldOut)
  heldOut=records
  const settings={[model]:Object.fromEntries(Object.entries(classifiers[model].fields).map(([key,v])=>[key,v[2]]))}
- assert.equal(experiment(penguins,{...config,settings}).n,239)
- assert.equal(experiment(penguins,{...config,clean:[]}).removed,0)
- assert.equal(experiment(penguins,{...config,features:[1,2,3,4,5,6,7]}).removed,11)
+ assert.equal(experiment(glass,{...config,settings}).n,149)
+ assert.equal(experiment(glass,{...config,clean:[]}).removed,0)
+ assert.equal(experiment(glass,{...config,features:[1,2,3,4,5,6,7]}).removed,0)
  console.log(model,r.metrics.Accuracy,r.metrics.F1)
 }
 const toy=classScores(['A','B'],[[1,'A','A'],[2,'B','A']])
@@ -79,9 +79,9 @@ assert.deepEqual(toy.metrics,{Accuracy:0.5,Precision:0.25,Recall:0.5,F1:1/3})
 for(const labels of [['A','B'],['0','1']]){
  const binary=parseCSV('x,y\n'+Array.from({length:20},(_,i)=>['red','blue'][i%2]+','+labels[i%2]).join('\n'))
  for(const model of Object.keys(classifiers)){
-  assert.equal(experiment(binary,{...penguinConfig,target:1,features:[0],model}).metrics.Accuracy,1)
+  assert.equal(experiment(binary,{...glassConfig,target:1,features:[0],model}).metrics.Accuracy,1)
  }
 }
-assert.throws(()=>experiment(penguins,{...penguinConfig,model:'Linear regression'}),/matching/)
-assert.throws(()=>experiment(penguins,{...penguinConfig,target:2,features:[3]}),/distinct/)
+assert.throws(()=>experiment(glass,{...glassConfig,model:'Linear regression'}),/matching/)
+assert.throws(()=>experiment(glass,{...glassConfig,target:0,features:[3]}),/distinct/)
 console.log('All tests passed')

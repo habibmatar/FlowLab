@@ -1,12 +1,12 @@
 // Dataset presets and platform navigation.
 const models=['Linear regression','Decision Forest Regression','Poisson Regression','Neural Network Regression','Fast Forest Quantile Regression']
 const lessons={
- Penguins:{task:'Classification',target:'species',features:['bill_length_mm','bill_depth_mm','flipper_length_mm','body_mass_g']},
+ Glass:{task:'Classification',target:'glass_type',features:["refractive_index", "sodium", "magnesium", "aluminum", "silicon", "potassium", "calcium", "barium", "iron"]},
  Automobiles:{target:'price',features:['engine-size','horsepower','curb-weight','highway-mpg'],unit:'USD'},
  'Real estate':{target:'Y house price of unit area',features:['house-age','distance-to-MRT','stores'],unit:'10,000 NT$ per ping'}
 }
 const tourCredits=`<p>FlowLab automatically restores your last workflow in this browser profile. Use Save project to download a copy for submission or another device. Your browser may warn you before leaving if changes have not been downloaded. Private browsing and clearing site data can erase autosaves. Imported data is included. On shared computers, download your work and click Clear before leaving.</p><p><small>Data attribution</small></p>
-<p>J. Schlimmer (1985), Automobile, UCI, doi.org/10.24432/C5B01C. I. Yeh (2018), Real Estate Valuation, UCI, doi.org/10.24432/C5J30W. Both under CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Headers simplified, missing markers converted to blanks, property ID omitted.</p><p>Penguins by Gorman and Palmer Station LTER, via Horst, Hill and Gorman (palmerpenguins), CC0. allisonhorst.github.io/palmerpenguins/</p><p>Data from Gorman and Palmer Station LTER, distributed through Palmer Penguins by Horst, Hill and Gorman, CC0. Source: allisonhorst.github.io/palmerpenguins/.</p>
+<p>J. Schlimmer (1985), Automobile, UCI, doi.org/10.24432/C5B01C. I. Yeh (2018), Real Estate Valuation, UCI, doi.org/10.24432/C5J30W. Both under CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Headers simplified, missing markers converted to blanks, property ID omitted.</p><p>B. German (1987), Glass Identification, UCI Machine Learning Repository. ID omitted, headers added and type codes converted to labels. CC BY 4.0. doi.org/10.24432/C5WW2P</p>
 `
 
 function quickTour(){
