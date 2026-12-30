@@ -142,13 +142,62 @@ figcaption{color:var(--muted);font-size:13px}
 .matrix td,.matrix th{padding:8px;font-size:13px;text-align:center}
 .matrix tbody th{position:static;text-align:left}
 .matrix td{font-weight:650}
-.classbars{max-height:36vh;overflow:auto;margin:10px 0}
-.species{font-size:13px;overflow-wrap:anywhere;margin:10px 4px 14px}
-.measure{display:grid;grid-template-columns:65px 1fr 65px;gap:6px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}
-.measure b{text-align:right}
-.measure div{background:#e6eff2;border-radius:5px;overflow:hidden}
-.measure i{display:block;height:8px;background:#137965}
-.measure:nth-child(3) i{background:#236caa}
-.measure:nth-child(4) i{background:#7755b0}
 #testRows tr.miss td{background:#ffebdf;color:#833712;font-weight:600}
 @media(max-width:900px){nav{flex-wrap:wrap}#task{padding:6px}}
+
+/* Evaluation has a shared vertical scroll area and a persistent toolbar. */
+#modal:has(.results){width:min(1440px,97vw);max-width:100vw;max-height:96dvh;padding:0;overflow:auto;overscroll-behavior:contain}
+.results{padding:0 clamp(12px,2vw,30px) 24px;overflow-wrap:anywhere}
+.results .jump{position:sticky;top:0;z-index:4;background:white;display:flex;gap:6px;padding:10px 44px 10px 0;border-bottom:1px solid var(--line);margin-bottom:12px}
+.results .jump button{padding:6px 12px;font-size:13px;color:var(--green)}
+#modal:has(.results) #close{top:9px;right:0;margin-right:10px}
+.results h2{margin:0 0 3px;font-size:21px}
+.results .stats{margin:10px 0}
+.results .stats div{padding:9px 12px;font-size:13px;min-width:0}
+.results .stats b{font-size:20px}
+.results .classification{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.results figure>b{font-size:16px}
+.results figure table{margin:10px 0;border-collapse:separate;border-spacing:0;font-size:13px}
+.results figure th{position:static;white-space:normal;line-height:1.2}
+.wide{overflow-x:auto}
+.results .matrix th,.results .matrix td{padding:6px 4px;min-width:64px}
+.results .matrix th:first-child{position:sticky;left:0;min-width:94px;text-align:left;background:#edf3f4}
+.results .report{table-layout:fixed}
+.report th,.report td{padding:5px 4px}
+.report th:first-child{width:30%;text-align:left}
+.report th:nth-child(2){width:12%}
+.report th:nth-child(3){width:22%}
+.report tbody th{background:transparent;font-weight:600}
+.measure div{height:5px;margin-top:3px;background:#e6eff2;border-radius:5px;overflow:hidden}
+.measure i{display:block;height:100%;background:#137965}
+.report td:nth-child(4) i{background:#236caa}
+.report td:nth-child(5) i{background:#7755b0}
+.results .row select{min-width:0}
+.results .scroll{max-height:none}
+.results #testRows .scroll{max-height:55dvh}
+.results .scroll th,.results .scroll td{white-space:normal}
+.results .scroll th:first-child,.results .scroll td:first-child{max-width:34vw;left:auto}
+@media(max-width:970px){
+ .results .classification{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+ #modal:has(.results){width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+ .results .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .results .jump{gap:3px;padding-right:0}
+ .results .jump button{padding:7px 4px;font-size:12px}
+ .results figure{padding:10px}
+ .results .charts{grid-template-columns:minmax(0,1fr)}
+ .results .report{font-size:12px}
+ .report th,.report td{padding:6px 2px}
+ .results .matrix th,.results .matrix td{font-size:12px}
+ .results .report th:first-child{width:26%}
+ .results .report th:nth-child(2){width:13%}
+ .results .report th:nth-child(3){width:23%}
+ .results .scroll th,.results .scroll td{padding:6px 4px;font-size:12px}
+}
+
+@media(max-width:375px){
+ .results .jump{display:grid;grid-template-columns:1fr 1fr;padding-right:40px}
+ .results .jump button{padding:4px}
+}
+@media(max-width:375px){.results .report{font-size:11px}.results .report td{padding-inline:1px}}

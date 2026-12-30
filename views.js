@@ -71,12 +71,18 @@ function evaluation(){
  const head=['Record','Actual '+data.h[p.target],'Predicted '+data.h[p.target] ,isClass()?'Outcome':'Absolute error']
  const rows=isClass()?scores:scores.map(([id,...r])=>[id,...r.map(fmt)])
  const comparison=p.history.map(([m,values])=>[m,...p.metrics.map(k=>metricValue(k,values[k]))])
- modal('<small>Evaluate model</small><h2>'+esc(title)+'</h2><p>'+p.model+' · '+removed+' removed · '+n+' training · '+rows.length+' test rows</p>'+
+ modal('<div class="results"><div class="jump"><button data-jump="summary">Overview</button>'+(isClass()?'<button data-jump="classReport">Report</button>':'')+'<button data-jump="predictions">Predictions</button><button data-jump="comparison">Compare</button></div><div id="summary"><h2>'+esc(title)+'</h2><p>'+p.model+' · '+removed+' removed · '+n+' training · '+rows.length+' test rows</p>'+
  '<div class="stats">'+p.metrics.map(k=>'<div>'+k+'<b>'+metricValue(k,metrics[k])+'</b>'+metricCatalog()[k]+'</div>').join('')+'</div>'+
  (isClass()?classificationCharts(result):'<div class="charts">'+chart(scores,false)+chart(scores,true)+'</div>')+
- '<h3>Test predictions</h3>'+(isClass()?'<label><input type="checkbox" id="errorsOnly"> Show only mistakes ('+scores.filter(r=>r[1]!==r[2]).length+')</label>':'')+'<div id="testRows">'+table(head,rows)+'</div>'+
- '<h3>Same split comparison</h3><p>Most recent settings for each model</p>'+table(['Model',...p.metrics],comparison)+
- '<div class="row"><select id="compare" aria-label="Compare model">'+options(modelList(),modelList().find(m=>!p.history.some(r=>r[0]===m))||p.model)+'</select><button id="again">Run</button></div><div class="row result-actions"><button id="save2">Save project</button> <button id="export">Predictions CSV</button></div>')
+ '</div><h3 id="predictions">Test predictions</h3>'+(isClass()?'<label><input type="checkbox" id="errorsOnly"> Show only mistakes ('+scores.filter(r=>r[1]!==r[2]).length+')</label>':'')+'<div id="testRows">'+table(head,rows)+'</div>'+
+ '<h3 id="comparison">Same split comparison</h3><p>Most recent settings for each model</p>'+table(['Model',...p.metrics],comparison)+
+ '<div class="row"><select id="compare" aria-label="Compare model">'+options(modelList(),modelList().find(m=>!p.history.some(r=>r[0]===m))||p.model)+'</select><button id="again">Run</button></div><div class="row result-actions"><button id="save2">Save project</button> <button id="export">Predictions CSV</button></div></div>')
+ $('modal').querySelectorAll('[data-jump]').forEach(btn=>btn.onclick=()=>{
+  const target=$(btn.dataset.jump),dlg=$('modal')
+  dlg.scrollTop+=target.getBoundingClientRect().top-dlg.getBoundingClientRect().top-btn.parentElement.offsetHeight-10
+  target.tabIndex=-1
+  target.focus({preventScroll:true})
+ })
  $('modal').scrollTop=0
  $('again').onclick=()=>{const old=p.model;p.model=$('compare').value;if(!run())p.model=old}
  $('save2').onclick=$('save').onclick
@@ -101,9 +107,15 @@ function classificationCharts({labels,matrix,perClass}){
   const color=i===j?'17,132,112':'220,100,40'
   return '<td style="background:rgba('+color+','+(n?0.13+0.36*n/perClass[i].count:0)+')">'+n+'</td>'
  }).join('')+'</tr>').join('')
- const bars=perClass.map((r,i)=>'<div class="species"><b>'+esc(labels[i])+'</b> · '+r.count+' test rows'+['Precision','Recall','F1'].map(k=>{
+ const report=perClass.map((r,i)=>'<tr><th scope="row">'+esc(labels[i])+'</th><td>'+r.count+'</td>'+['Precision','Recall','F1'].map(k=>{
   const n=r[k.toLowerCase()]
-  return '<div class="measure"><span>'+k+'</span><div><i style="width:'+100*n+'%"></i></div><b>'+metricValue(k,n)+'</b></div>'
- }).join('')+'</div>').join('')
- return '<div class="charts"><figure><b>Confusion matrix</b><figcaption>Rows are actual labels. Columns are predictions.</figcaption><div class="scroll"><table class="matrix"><thead><tr><th>Actual ↓</th>'+labels.map(v=>'<th scope="col">'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+matrixBody+'</tbody></table></div><figcaption>Green diagonal cells count correct predictions. Orange cells show mistakes.</figcaption></figure><figure><b>Performance by class</b><div class="classbars">'+bars+'</div><figcaption>Longer bars indicate higher scores. Precision is scored as zero if the model never predicts a label.</figcaption></figure></div>'
+  return '<td><div class="measure"><b>'+metricValue(k,n)+'</b><div><i style="width:'+100*n+'%"></i></div></div></td>'
+ }).join('')+'</tr>').join('')
+ const columns=labels.map(v=>'<th scope="col">'+esc(v)+'</th>').join('')
+ return '<div class="charts classification"><figure><b>Confusion matrix</b><figcaption>Rows show actual classes. Columns show predictions.</figcaption>'+
+ '<div class="wide" tabindex="0" role="region" aria-label="Confusion matrix"><table class="matrix"><thead><tr><th scope="col">Actual ↓</th>'+columns+'</tr></thead><tbody>'+matrixBody+'</tbody></table></div>'+
+ '<figcaption>Green cells show correct predictions. Orange cells show mistakes.</figcaption></figure>'+
+ '<figure id="classReport"><b>Classification report</b><figcaption>Scores for each class in the test set.</figcaption>'+
+ '<table class="report"><thead><tr><th scope="col">Class</th><th scope="col">Rows</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th></tr></thead><tbody>'+report+'</tbody></table>'+
+ '<figcaption>Longer bars indicate higher scores. Precision is zero when the model never predicts a class.</figcaption></figure></div>'
 }
