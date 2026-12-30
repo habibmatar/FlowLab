@@ -140,7 +140,7 @@ function draw(){
  const next=edges.findIndex((e,k)=>!p.links[k])
  const hint=pending?targetHint(pending):next<0?'Ready. Run your workflow to inspect test predictions.':!p.pos[0]?'Start by adding Dataset.':!p.pos[edges[next][0]]?'Add '+names[edges[next][0]]+'.':!p.pos[edges[next][1]]?'Add '+names[edges[next][1]]+'.':'Connect '+names[edges[next][0]]+' → '+names[edges[next][1]]+' ('+edges[next][4]+').'
  $('progress').innerHTML='<small>Workflow progress</small><progress value="'+(n+l)+'" max="16"></progress><p>'+hint+'</p>'
- layout();lines();inspect()
+ layout();lines();inspect();checkpoint()
 }
 
 $('nodes').onpointerdown=e=>{
@@ -210,7 +210,10 @@ function inspect(){
  el.querySelectorAll('[data-link]').forEach(b=>b.onclick=()=>{let k=b.dataset.link;p.links[k]=!p.links[k];changeGraph()})
  $('remove').onclick=()=>{p.pos[i]=null;related.forEach(k=>p.links[k]=false);sel=null;changeGraph()}
  if(i===0){
-  $('src').onchange=e=>{source(e.target.value);draw()}
+  $('src').onchange=e=>{
+   if(!confirm('Switch datasets and reset column choices and results? This replaces your browser autosave.')){e.target.value=p.name;return}
+   source(e.target.value);draw()
+  }
   $('upload').onclick=()=>$('file').click()
   $('preview').onclick=()=>modal('<h2>'+esc(p.name)+'</h2><p>First 20 rows · missing values shown as —</p>'+table(data.h,data.rows.slice(0,20)))
  }
@@ -272,11 +275,27 @@ function run(){
  }
 }
 $('run').onclick=run
-$('save').onclick=()=>download('FlowLab-project.json',JSON.stringify(p),'application/json')
+$('save').onclick=()=>{
+ const snapshot=JSON.stringify(p)
+ download('FlowLab-project.json',snapshot,'application/json')
+ fileCopy=snapshot
+ checkpoint()
+}
 $('open').onclick=()=>$('project').click()
 function clearCanvas(){
- if(p.pos.some(Boolean)&&!confirm('Replace the current workflow? Save first if needed.'))return
+ if((lastDraft||p.pos.some(Boolean))&&!confirm('Clear this workflow and its browser autosave? Download a project file first to keep a copy.'))return
+ lastState=null
  reset()
+ fileCopy=JSON.stringify(p)
+ window.removeEventListener('beforeunload',warnOnLeave)
+ try{
+  if(localStorage.getItem(draftKey)===lastDraft){
+   localStorage.removeItem(draftKey)
+   lastDraft=null
+   draftStatus('Autosave on · This browser only')
+  }else draftStatus('A newer autosave in another tab was kept.',true)
+ }catch{draftStatus('Autosave unavailable. Use Save project before leaving.',true)}
+ lastState=JSON.stringify({dirty:false,project:p})
 }
 $('clear').onclick=()=>clearCanvas()
 
@@ -310,8 +329,8 @@ for(const id of ['file','project'])$(id).onchange=async e=>{
   const s=await file.text()
   if(id==='project'){
    const q=JSON.parse(s),d=validate(q)
-   if(p.pos.some(Boolean)&&!confirm('Replace your current work with this saved project?'))return
-   choose(null);p=q;data=d;auto=true;sel=null;result=null
+   if((lastDraft||p.pos.some(Boolean))&&!confirm('Replace your current work with this saved project?'))return
+   choose(null);p=q;data=d;auto=true;sel=null;result=null;fileCopy=JSON.stringify(p)
   }else{
    if(!confirm('Use this CSV and reset column choices and results?'))return
    source('CSV · '+file.name,s);sel=p.pos[1]?1:0
@@ -319,6 +338,61 @@ for(const id of ['file','project'])$(id).onchange=async e=>{
   pending=null;draw()
  }catch(err){notice(err.message)}
 }
-reset()
+// Recovery is local to this browser. A downloaded file is the portable copy.
+const draftKey='FlowLab:regression:draft:v1'
+let fileCopy=null, lastDraft=null, lastState=null
+function warnOnLeave(event){
+ event.preventDefault()
+ event.returnValue=true
+}
+function draftStatus(text,problem=false){
+ $('draft').textContent=text
+ $('draft').classList.toggle('problem',problem)
+}
+function checkpoint(){
+ const state=JSON.stringify(p)
+ if(!lastState)return
+ const dirty=state!==fileCopy
+ if(dirty)window.addEventListener('beforeunload',warnOnLeave)
+ else window.removeEventListener('beforeunload',warnOnLeave)
+ const next=JSON.stringify({dirty,project:p})
+ if(next===lastState)return
+ lastState=next
+ try{
+  // Never silently overwrite work saved in a different tab.
+  if(localStorage.getItem(draftKey)!==lastDraft){
+   draftStatus('Another tab changed the autosave. Save project to keep your work.',true)
+   return
+  }
+  if(lastDraft!==next)localStorage.setItem(draftKey,next)
+  lastDraft=next
+  draftStatus(dirty?'Autosaved here · Save project to download changes.':'Saved in this browser')
+ }catch{
+  draftStatus('Autosave unavailable. Use Save project before leaving.',true)
+ }
+}
+function startSession(){
+ let failed=false
+ try{
+  lastDraft=localStorage.getItem(draftKey)
+  if(lastDraft){
+   const {dirty,project}=JSON.parse(lastDraft)
+   data=validate(project)
+   p=project
+   fileCopy=dirty?null:JSON.stringify(p)
+   lastState=JSON.stringify({dirty:!!dirty,project:p})
+   draw()
+   draftStatus(dirty?'Restored autosave · Save project to download changes.':'Restored from this browser')
+   return
+  }
+ }catch{failed=true}
+ lastState=null
+ reset()
+ fileCopy=JSON.stringify(p)
+ lastState=JSON.stringify({dirty:false,project:p})
+ draftStatus('Autosave on · This browser only')
+ if(failed)draftStatus('Could not restore a browser copy. Open a saved project or start fresh.',true)
+}
+startSession()
 
 

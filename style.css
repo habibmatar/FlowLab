@@ -40,6 +40,8 @@ footer{border-top:1px solid var(--line);font-size:13px}
 .port{position:absolute;border:2px solid var(--c);background:white;width:15px;height:15px;border-radius:100%;padding:0;transform:translate(-50%,-50%);touch-action:none}
 .port.on,.port:hover{background:var(--c);box-shadow:0 0 0 3px white}
 .port.pending{outline:5px solid #f1bb62}
+#draft{font-size:13px;padding:9px 12px;margin-bottom:14px;border-radius:8px;background:#e8f6f2;color:#155b51}
+#draft.problem{background:#fff1dd;color:#873c0a}
 #progress{border-bottom:1px solid var(--line);margin-bottom:20px;padding-bottom:17px}
 progress{height:8px;width:100%;accent-color:var(--green)}
 #progress p{font-size:13px;margin:8px 0 0}
