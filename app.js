@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
 const names=['Dataset','Select columns','Clean rows','Split data','Algorithm','Train model','Score model','Evaluate model']
-const desc=['Load one row per observation. Look for missing values and numeric targets.','Choose what to predict and which columns the model may use.','Remove rows missing any checked predictor. A missing target always removes a row. For unchecked predictors, fill blanks using the training mean or most common category.','Hold back unseen rows to check how well the model generalizes. A fixed shuffle makes comparisons repeatable.','Choose a recipe for learning a numeric outcome.','Fit the chosen algorithm using training rows only. The output is a fitted model.','Predict values for the unseen test rows. Keep actual values for comparison.','Compare actual and predicted values on the held-out test rows.']
+const desc=['Load one row per observation. Check for missing values and identify the target.','Choose what to predict and which columns the model may use.','Remove rows missing any checked predictor. A missing target always removes a row. For unchecked predictors, fill blanks using the training mean or most common category.','Hold back unseen rows to check how well the model generalizes. A fixed shuffle makes comparisons repeatable.','Choose how the model learns from training examples.','Fit the chosen algorithm using training rows only. The output is a fitted model.','Predict values for the unseen test rows. Keep actual values for comparison.','Compare actual and predicted values on the held-out test rows.']
 const paths=['M4 6C4 1 20 1 20 6S4 11 4 6V18C4 23 20 23 20 18V6M4 12C4 17 20 17 20 12','M3 4H21V20H3ZM9 4V20M15 4V20','M3 13L14 2L22 10L12 20H9ZM8 8L17 15M11 20H22','M3 12H8C15 12 11 5 18 5H21M8 12C15 12 11 19 18 19H21M18 2L21 5L18 8M18 16L21 19L18 22','M3 19L20 4M5 9H6M11 17H12M18 12H19','M12 2L22 8V16L12 22L2 16V8ZM2 8L12 14L22 8M12 14V22','M3 3H21V21H3ZM3 9H21M3 15H21M11 3V21','M4 20V12M12 20V4M20 20V8']
 const colors=[['#1875af','#e2f2ff'],['#7853bc','#f0eaff'],['#ae5915','#fff0df'],['#087864','#dcf6ea']]
 const group=i=>i===0?0:i<4?1:i<6?2:3
@@ -17,19 +17,52 @@ let p,data,sel=null,pending=null,z=1,auto=true,drag=null,timer,result=null
 function notice(s){$('status').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('status').textContent='',4200)}
 function modal(html){$('modal').querySelector('article').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
 $('close').onclick=()=>$('modal').close()
-$('guide').onclick=()=>modal(guideText)
-$('course').textContent=course
+$('tour').onclick=quickTour
+function isClass(q=p){return q.task==='Classification'}
+function modelList(q=p){return isClass(q)?Object.keys(classifiers):models}
+function modelInfo(){return (isClass()?classifiers:regressors)[p.model]}
+function defaults(q=p){return isClass(q)?['Accuracy','F1']:['MAE','RMSE']}
+function eligible(d,j,q=p){
+ if(!isClass(q))return d.numeric[j]
+ const size=new Set(d.rows.map(r=>r[j]).filter(x=>x!=null)).size
+ return size>=2&&size<=20
+}
+function pickTarget(d,q){
+ const ids=d.h.map((_,j)=>j).filter(j=>eligible(d,j,q))
+ check(ids.length,isClass(q)?'Choose a dataset with 2–20 distinct target labels.':'Regression requires a numeric target.')
+ return ids.filter(j=>!d.numeric[j]).at(-1)??ids.at(-1)
+}
+$('task').onchange=e=>{
+ const task=e.target.value
+ try{
+  if(p.pos.some(Boolean)&&!confirm('Switch workflows? Your blocks stay connected. The target, settings and results will reset. Save project first to keep a copy.')){e.target.value=p.task;return}
+  if(p.csv!=null){
+   const target=eligible(data,p.target,{task})?p.target:pickTarget(data,{task})
+   p.task=task;p.target=target
+   p.features=p.features.filter(j=>j!==target)
+   p.clean=p.clean.filter(j=>j!==target)
+   p.settings={};p.model=modelList()[0];p.metrics=defaults()
+  }else source(task==='Classification'?'Penguins':'Automobiles')
+  sel=p.pos[0]?0:null;choose(null);changeGraph()
+ }catch(err){e.target.value=p.task;notice(err.message)}
+}
 function source(name,csv){
  const d=parseCSV(csv??datasets[name]),preset=csv==null?lessons[name]:null
- let target=preset?d.h.indexOf(preset.target):d.numeric.lastIndexOf(true)
+ let task=preset?.task??'Regression'
+ if(csv!=null){
+  const last=d.h.length-1
+  if(!d.numeric.includes(true)||(!d.numeric[last]&&eligible(d,last,{task:'Classification'}))||
+   (isClass()&&d.h.some((_,j)=>eligible(d,j,p))))task='Classification'
+ }
+ const target=preset?d.h.indexOf(preset.target):pickTarget(d,{task})
  data=d
- Object.assign(p,{name,csv,target,features:preset?preset.features.map(f=>d.h.indexOf(f)):[],pct:70,model:models[0],notes:[],history:[],settings:{},metrics:['MAE','RMSE']})
+ Object.assign(p,{task,name,csv,target,features:preset?preset.features.map(f=>d.h.indexOf(f)):[],pct:70,model:modelList({task})[0],notes:[],history:[],settings:{},metrics:defaults({task})})
  p.clean=p.features.slice()
  result=null
 }
-function reset(){
+function reset(task='Regression'){
  p={version:1,pos:names.map(()=>null),links:edges.map(()=>false)}
- source('Automobiles');sel=null;choose(null);auto=true;pending=null;draw()
+ source(task==='Classification'?'Penguins':'Automobiles');sel=null;choose(null);auto=true;pending=null;draw()
 }
 function invalidate(){result=null;p.history=[];pending=null}
 function changeGraph(){invalidate();draw()}
@@ -130,7 +163,8 @@ function socket(k,end){
  draw()
 }
 function draw(){
- $('name').textContent=p.name+' / Regression'
+ $('name').textContent=p.name
+ $('task').querySelectorAll('option').forEach(o=>o.selected=o.textContent===p.task)
  let subtitles=[data.rows.length+' rows',p.features.length+' predictors','Drop missing',p.pct+' / '+(100-p.pct),p.model,'Fit on train','Predict on test',result?p.metrics[0]+' '+metricValue(p.metrics[0],result.metrics[p.metrics[0]]):'View results']
  $('nodes').innerHTML=p.pos.map((xy,i)=>renderNode(xy,i,subtitles[i])).join('')
  guideSockets(pending)
@@ -189,15 +223,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&placing!==null)choo
 function options(list,val){return list.map(x=>'<option value="'+esc(x)+'" '+(val===x?'selected':'')+'>'+esc(x)+'</option>').join('')}
 function inspect(){
  const el=$('inspector'),i=sel
- if(i==null){el.innerHTML='<h2>Predict a price</h2><p>Build a regression workflow from eight blocks. Train on some rows, then test on rows the model has never seen.</p><div class="tip">Drag a block anywhere or select a block and click the canvas. Connect two sockets with a drag or two clicks.</div><button id="start" class="primary">Add Dataset</button><button id="read">Read lab guide</button>';$('start').onclick=()=>choose(0);$('read').onclick=$('guide').onclick;return}
+ if(i==null){el.innerHTML='<h2>'+(isClass()?'Predict a class':'Predict a price')+'</h2><p>'+(isClass()?'Use penguin measurements to predict species.':'Use automobile features to predict price.')+' Build a workflow from eight blocks. Train on some rows, then test on rows the model has never seen.</p><div class="tip">Drag a block anywhere or select a block and click the canvas. Connect two sockets with a drag or two clicks.</div><button id="start" class="primary">Add Dataset</button><button id="read">Take a quick tour</button>';$('start').onclick=()=>choose(0);$('read').onclick=quickTour;return}
  const n=partitionRows(data,p).keep.length
  const predictors=data.h.map((_,j)=>j).filter(j=>j!==p.target)
  let body=[
  '<label>Source<select id="src">'+options([...Object.keys(datasets),...(p.csv!=null?[p.name]:[])],p.name)+'</select></label><button id="upload">Import CSV</button><button id="preview">Preview data</button><p>'+data.rows.length+' rows × '+data.h.length+' columns</p>',
- '<label>Target<select id="target">'+data.h.map((h,j)=>data.numeric[j]?'<option value="'+j+'" '+(p.target===j?'selected':'')+'>'+esc(h)+'</option>':'').join('')+'</select></label>'+checklist('allFeatures','Predictors',predictors,p.features),
+ '<label>Target<select id="target">'+data.h.map((h,j)=>eligible(data,j)?'<option value="'+j+'" '+(p.target===j?'selected':'')+'>'+esc(h)+'</option>':'').join('')+'</select></label>'+(isClass()?'<p>Targets can have 2–20 labels. Each needs at least two complete rows.</p>':'')+checklist('allFeatures','Predictors',predictors,p.features),
  '<div class="tip">'+(data.rows.length-n)+' removed · '+n+' retained</div><button id="removed">View removed rows</button>'+checklist('allClean','Check for blanks',p.features,p.clean,true),
- '<label>Train '+p.pct+'% &nbsp; / &nbsp; Test '+(100-p.pct)+'%<input id="pct" type="range" value="'+p.pct+'" min="50" max="80"></label><div class="tip">'+Math.floor(p.pct*n/100)+' training · '+(n-Math.floor(p.pct*n/100))+' test</div>',
- '<select id="model" aria-label="Algorithm">'+options(models,p.model)+'</select><p>'+regressors[p.model].help+'</p>',
+ '<label>Train '+p.pct+'% &nbsp; / &nbsp; Test '+(100-p.pct)+'%<input id="pct" type="range" value="'+p.pct+'" min="50" max="80"></label><div class="tip">'+Math.floor(p.pct*n/100)+' training · '+(n-Math.floor(p.pct*n/100))+' test</div>'+(isClass()?'<p>Stratified split keeps each class represented in training and testing.</p>':''),
+ '<select id="model" aria-label="Algorithm">'+options(modelList(),p.model)+'</select><p>'+modelInfo().help+'</p>',
  trainingPanel(),
  scoringPanel(),
  '<button class="primary" id="evaluate">'+(result?'View results':'Run and view results')+'</button>'
@@ -242,7 +276,7 @@ function inspect(){
   }
   el.querySelectorAll('[data-setting]').forEach(control=>control.onchange=()=>{
    const k=control.dataset.setting
-   const v=regressors[p.model].fields[k].slice(1).find(x=>String(x)===control.value)
+   const v=modelInfo().fields[k].slice(1).find(x=>String(x)===control.value)
    setParams({...parameters(p.model,p.settings[p.model]),[k]:v})
   })
   $('defaults').onclick=()=>setParams({})
@@ -285,7 +319,7 @@ $('open').onclick=()=>$('project').click()
 function clearCanvas(){
  if((lastDraft||p.pos.some(Boolean))&&!confirm('Clear this workflow and its browser autosave? Download a project file first to keep a copy.'))return
  lastState=null
- reset()
+ reset(p.task)
  fileCopy=JSON.stringify(p)
  window.removeEventListener('beforeunload',warnOnLeave)
  try{
@@ -305,19 +339,22 @@ function validate(q){
  const d=parseCSV(q.csv??datasets[q.name])
  valid(Array.isArray(q.pos)&&q.pos.length===8&&q.pos.every(x=>x===null||(Array.isArray(x)&&x.length===2&&x.every(Number.isFinite)&&bound(...x).every((a,i)=>a===x[i]))))
  valid(Array.isArray(q.links)&&q.links.length===8&&q.links.every((x,k)=>typeof x==='boolean'&&(!x||edges[k].slice(0,2).every(i=>q.pos[i]))))
- valid(Number.isInteger(q.target)&&d.numeric[q.target]&&Array.isArray(q.features)&&new Set(q.features).size===q.features.length&&q.features.every(j=>Number.isInteger(j)&&d.h[j]&&j!==q.target))
+ q.task??='Regression'
+ valid(['Regression','Classification'].includes(q.task))
+ const available=modelList(q)
+ valid(Number.isInteger(q.target)&&typeof d.h[q.target]==='string'&&eligible(d,q.target,q)&&Array.isArray(q.features)&&new Set(q.features).size===q.features.length&&q.features.every(j=>Number.isInteger(j)&&d.h[j]&&j!==q.target))
  if(['Nearest neighbors','Mean baseline'].includes(q.model)){
   q.model=models[0];q.history=[]
   notice('Legacy algorithm unavailable. Linear regression selected. Run again.')
  }
- valid(models.includes(q.model)&&Number.isInteger(q.pct)&&q.pct>=50&&q.pct<=80)
+ valid(available.includes(q.model)&&Number.isInteger(q.pct)&&q.pct>=50&&q.pct<=80)
  q.clean??=q.features.slice()
- q.metrics??=['MAE','RMSE']
+ q.metrics??=defaults(q)
  valid(Array.isArray(q.clean)&&new Set(q.clean).size===q.clean.length&&q.clean.every(j=>q.features.includes(j)))
- valid(Array.isArray(q.metrics)&&q.metrics.length&&new Set(q.metrics).size===q.metrics.length&&q.metrics.every(k=>typeof k==='string'&&Object.hasOwn(metricNames,k)))
- q.settings=Object.fromEntries(models.map(m=>[m,parameters(m,q.settings?.[m])]))
- valid(Array.isArray(q.history)&&q.history.length<=models.length)
- const prior=[...new Set(q.history.map(row=>row?.[0]).filter(m=>models.includes(m)))]
+ valid(Array.isArray(q.metrics)&&q.metrics.length&&new Set(q.metrics).size===q.metrics.length&&q.metrics.every(k=>typeof k==='string'&&Object.hasOwn(metricCatalog(q),k)))
+ q.settings=Object.fromEntries(available.map(m=>[m,parameters(m,q.settings?.[m])]))
+ valid(Array.isArray(q.history)&&q.history.length<=available.length)
+ const prior=[...new Set(q.history.map(row=>row?.[0]).filter(m=>available.includes(m)))]
  q.history=q.links.every(Boolean)?prior.map(model=>[model,experiment(d,{...q,model}).metrics]):[]
  return d
 }

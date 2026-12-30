@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowLab · Regression studio</title><link rel="stylesheet" href="style.css?v=44d79fa"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowLab · Machine learning studio</title><link rel="stylesheet" href="style.css?v=5f783ebbbc"></head>
 <body>
-<header><strong><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#117968"/><path d="M9 10H22V22H9" stroke="white" fill="none" stroke-width="2"/><g fill="#aff6c7"><circle cx="9" cy="10" r="4"/><circle cx="22" cy="22" r="4"/><circle cx="9" cy="22" r="3"/></g></svg>FlowLab</strong><span id="course"></span><div class="spacer"></div><button id="guide">Lab guide</button><button id="open">Open</button><button id="save">Save project</button><button class="primary" id="run">▶ &nbsp; Run workflow</button></header>
+<header><strong><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#117968"/><path d="M9 10H22V22H9" stroke="white" fill="none" stroke-width="2"/><g fill="#aff6c7"><circle cx="9" cy="10" r="4"/><circle cx="22" cy="22" r="4"/><circle cx="9" cy="22" r="3"/></g></svg>FlowLab</strong><div class="spacer"></div><button id="tour">Quick tour</button><button id="open">Open</button><button id="save">Save project</button><button class="primary" id="run">▶ &nbsp; Run workflow</button></header>
 <main>
 <aside><h3>Blocks</h3><p>Drag or select, then click the canvas.</p><div id="library"></div><small>Runs on this device</small></aside>
 <section id="work">
-<nav><b id="name"></b><div class="spacer"></div><button id="clear">Clear</button></nav>
+<nav><select id="task" aria-label="Workflow type"><option>Regression</option><option>Classification</option></select><b id="name"></b><div class="spacer"></div><button id="clear">Clear</button></nav>
 <div id="board"><div id="scene"><svg id="lines"></svg><div id="nodes"></div></div></div>
 <footer><span id="count"></span><div class="spacer"></div><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></footer>
 </section>
@@ -14,5 +14,5 @@
 <div id="status" role="status"></div>
 <dialog id="modal"><button id="close" aria-label="Close">×</button><article></article></dialog>
 <input type="file" hidden id="file" accept=".csv"><input type="file" hidden id="project" accept=".json">
-<script src="data.js"></script><script src="lesson.js?v=44d79fa"></script><script src="engine.js"></script><script src="views.js"></script><script src="app.js?v=44d79fa"></script>
+<script src="data.js?v=c2adec1d5d"></script><script src="lesson.js?v=8e38fc3f26"></script><script src="classification.js?v=faa17484a7"></script><script src="engine.js?v=5a7795570d"></script><script src="views.js?v=3814661a56"></script><script src="app.js?v=f106b2e643"></script>
 </body></html>

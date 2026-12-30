@@ -1,5 +1,7 @@
 const metricNames={MAE:'Mean absolute error',RMSE:'Root mean squared error',MSE:'Mean squared error','R²':'Coefficient of determination'}
-const metricValue=(key,v)=>v==null?'Undefined':key==='R²'?v.toFixed(3):fmt(v)
+const classMetrics={Accuracy:'Overall accuracy',Precision:'Macro precision',Recall:'Macro recall',F1:'Macro F1'}
+function metricCatalog(q=p){return isClass(q)?classMetrics:metricNames}
+const metricValue=(key,v)=>v==null?'Undefined':Object.hasOwn(classMetrics,key)?(100*v).toFixed(2)+'%':key==='R²'?v.toFixed(3):fmt(v)
 function checklist(id,title,indices,values,counts){
  return '<div class="check-head"><b>'+title+'</b><span>'+values.length+' of '+indices.length+'</span></div>'+
  '<label class="all"><input type="checkbox" id="'+id+'" '+(indices.length&&indices.length===values.length?'checked':'')+'> Select all</label><div class="list">'+
@@ -33,13 +35,13 @@ function removedView(){
 }
 function trainingPanel(){
  const h=parameters(p.model,p.settings[p.model])
- return '<b>'+p.model+'</b>'+Object.entries(regressors[p.model].fields).map(([k,[label,...values]])=>
+ return '<b>'+p.model+'</b>'+Object.entries(modelInfo().fields).map(([k,[label,...values]])=>
  '<label>'+label+'<select data-setting="'+k+'">'+options(values,h[k])+'</select></label>').join('')+
- '<button id="defaults">Restore defaults</button><p>'+regressors[p.model].help+'</p>'
+ '<button id="defaults">Restore defaults</button><p>'+modelInfo().help+'</p>'
 }
 function scoringPanel(){
- return Object.entries(metricNames).map(([k,title])=>'<label><input type="checkbox" value="'+k+'" '+(p.metrics.includes(k)?'checked':'')+'> <b>'+k+'</b> · '+title+'</label>').join('')+
- '<p>MAE and RMSE use the target units. RMSE gives larger errors more weight. MSE uses squared units. Lower error is better. R² is best at 1 and can be negative. It is undefined for a constant test target.</p>'
+ return Object.entries(metricCatalog()).map(([k,title])=>'<label><input type="checkbox" value="'+k+'" '+(p.metrics.includes(k)?'checked':'')+'> <b>'+k+'</b> · '+title+'</label>').join('')+
+ (isClass()?'<p>Accuracy counts all correct predictions. Precision asks how often a predicted label was right. Recall asks how many actual examples were found. F1 balances precision and recall. Macro scores weight each class equally.</p>':'<p>MAE and RMSE use the target units. RMSE gives larger errors more weight. MSE uses squared units. Lower error is better. R² is best at 1 and can be negative. It is undefined for a constant test target.</p>')
 }
 function chart(scores,residual){
  const pairs=scores.map(([id,y,v])=>[residual?v:y,residual?y-v:v,id])
@@ -65,17 +67,43 @@ function chart(scores,residual){
 function evaluation(){
  const {scores,n,removed,metrics}=result
  const unit=p.csv==null&&lessons[p.name]?.target===data.h[p.target]?lessons[p.name].unit:'target units'
- const title=p.name+' / '+data.h[p.target]+' ('+unit+')'
- const head=['Record','Actual '+data.h[p.target],'Predicted '+data.h[p.target],'Absolute error']
- const rows=scores.map(([id,...r])=>[id,...r.map(fmt)])
+ const title=p.name+' / '+data.h[p.target]+(isClass()?'':' ('+unit+')')
+ const head=['Record','Actual '+data.h[p.target],'Predicted '+data.h[p.target] ,isClass()?'Outcome':'Absolute error']
+ const rows=isClass()?scores:scores.map(([id,...r])=>[id,...r.map(fmt)])
  const comparison=p.history.map(([m,values])=>[m,...p.metrics.map(k=>metricValue(k,values[k]))])
  modal('<small>Evaluate model</small><h2>'+esc(title)+'</h2><p>'+p.model+' · '+removed+' removed · '+n+' training · '+rows.length+' test rows</p>'+
- '<div class="stats">'+p.metrics.map(k=>'<div>'+k+'<b>'+metricValue(k,metrics[k])+'</b>'+metricNames[k]+'</div>').join('')+'</div>'+
- '<div class="charts">'+chart(scores,false)+chart(scores,true)+'</div><h3>Test predictions</h3>'+table(head,rows)+
+ '<div class="stats">'+p.metrics.map(k=>'<div>'+k+'<b>'+metricValue(k,metrics[k])+'</b>'+metricCatalog()[k]+'</div>').join('')+'</div>'+
+ (isClass()?classificationCharts(result):'<div class="charts">'+chart(scores,false)+chart(scores,true)+'</div>')+
+ '<h3>Test predictions</h3>'+(isClass()?'<label><input type="checkbox" id="errorsOnly"> Show only mistakes ('+scores.filter(r=>r[1]!==r[2]).length+')</label>':'')+'<div id="testRows">'+table(head,rows)+'</div>'+
  '<h3>Same split comparison</h3><p>Most recent settings for each model</p>'+table(['Model',...p.metrics],comparison)+
- '<div class="row"><select id="compare" aria-label="Compare model">'+options(models,models.find(m=>!p.history.some(r=>r[0]===m))||p.model)+'</select><button id="again">Run</button></div><div class="row result-actions"><button id="save2">Save project</button> <button id="export">Predictions CSV</button></div>')
+ '<div class="row"><select id="compare" aria-label="Compare model">'+options(modelList(),modelList().find(m=>!p.history.some(r=>r[0]===m))||p.model)+'</select><button id="again">Run</button></div><div class="row result-actions"><button id="save2">Save project</button> <button id="export">Predictions CSV</button></div>')
  $('modal').scrollTop=0
  $('again').onclick=()=>{const old=p.model;p.model=$('compare').value;if(!run())p.model=old}
  $('save2').onclick=$('save').onclick
- $('export').onclick=()=>download('predictions.csv',[['Record','Actual','Predicted','Absolute error'],...scores].map(r=>r.join(',')).join('\n'),'text/csv')
+ if(isClass()){
+  const update=()=>{
+   const shown=$('errorsOnly').checked?rows.filter(r=>r[1]!==r[2]):rows
+   $('testRows').innerHTML=shown.length?table(head,shown):'<p>All test rows were classified correctly.</p>'
+   $('testRows').querySelectorAll('tbody tr').forEach((tr,i)=>tr.classList.toggle('miss',shown[i][1]!==shown[i][2]))
+  }
+  $('errorsOnly').onchange=update
+  update()
+ }
+ $('export').onclick=()=>download('predictions.csv',[['Record','Actual','Predicted',isClass()?'Outcome':'Absolute error'],...scores].map(r=>r.map(csvValue).join(',')).join('\n'),'text/csv')
+}
+function csvValue(v){
+ if(typeof v==='number')return String(v)
+ const safe=/^[=+@-]/.test(v)?"'"+v:v
+ return '"'+safe.replaceAll('"','""')+'"'
+}
+function classificationCharts({labels,matrix,perClass}){
+ const matrixBody=matrix.map((row,i)=>'<tr><th scope="row">'+esc(labels[i])+'</th>'+row.map((n,j)=>{
+  const color=i===j?'17,132,112':'220,100,40'
+  return '<td style="background:rgba('+color+','+(n?0.13+0.36*n/perClass[i].count:0)+')">'+n+'</td>'
+ }).join('')+'</tr>').join('')
+ const bars=perClass.map((r,i)=>'<div class="species"><b>'+esc(labels[i])+'</b> · '+r.count+' test rows'+['Precision','Recall','F1'].map(k=>{
+  const n=r[k.toLowerCase()]
+  return '<div class="measure"><span>'+k+'</span><div><i style="width:'+100*n+'%"></i></div><b>'+metricValue(k,n)+'</b></div>'
+ }).join('')+'</div>').join('')
+ return '<div class="charts"><figure><b>Confusion matrix</b><figcaption>Rows are actual labels. Columns are predictions.</figcaption><div class="scroll"><table class="matrix"><thead><tr><th>Actual ↓</th>'+labels.map(v=>'<th scope="col">'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+matrixBody+'</tbody></table></div><figcaption>Green diagonal cells count correct predictions. Orange cells show mistakes.</figcaption></figure><figure><b>Performance by class</b><div class="classbars">'+bars+'</div><figcaption>Longer bars indicate higher scores. Precision is scored as zero if the model never predicts a label.</figcaption></figure></div>'
 }

@@ -19,7 +19,7 @@ function parseCSV(s){
  check(all.length>=5&&all.length<=10000&&all.every(r=>r.length===h.length),'Use 5–10,000 complete CSV records with consistent column counts.')
  const rows=all.map(r=>r.map(x=>/^(\?|NA|N\/A|null|nan)?$/i.test(x)?null:x))
  const numeric=h.map((_,j)=>rows.some(r=>r[j]!=null)&&rows.every(r=>r[j]==null||Number.isFinite(+r[j])))
- check(numeric.includes(true),'Choose data with a numeric target.')
+
  return {h,rows,numeric}
 }
 function shuffle(rows,seed=42){
@@ -52,15 +52,19 @@ function linear(X,y){
  }
  return x=>dot(b,ids.map(j=>x[j]))
 }
+const classAPI=typeof module!=='undefined'?require('./classification'):{classifiers,classSplit,classScores,fitClassifier}
 function experiment(data,c){
  let {rows,numeric,h}=data,{target,features,pct,model}=c
- check(numeric[target]&&features.length&&!features.includes(target)&&features.every(i=>Number.isInteger(i)&&h[i]),'Select a numeric target and at least one different predictor.')
+ const classification=c.task==='Classification'
+ check(Object.hasOwn(classification?classAPI.classifiers:regressors,model),'Choose a matching algorithm.')
+ check((classification?h[target]:numeric[target])&&features.length&&!features.includes(target)&&features.every(i=>Number.isInteger(i)&&h[i]),'Select a target and at least one different predictor.')
  check(Number.isInteger(pct)&&pct>=50&&pct<=80,'Train on 50–80% of rows.')
  const {keep}=partitionRows(data,c)
  const params=parameters(model,c.settings?.[model])
  if(model==='Poisson Regression')check(keep.every(o=>+o.r[target]>=0),'Poisson regression needs nonnegative targets.')
  check(keep.length>=5,'Too few complete rows. Change your columns.')
- const a=shuffle(keep),n=Math.floor(pct*a.length/100),train=a.slice(0,n),test=a.slice(n)
+ const a=shuffle(keep),n=Math.floor(pct*a.length/100)
+ const {train,test,labels}=classification?classAPI.classSplit(keep,target,n,shuffle,check):{train:a.slice(0,n),test:a.slice(n)}
  const enc=[]
  for(const j of features){
   const v=train.map(o=>o.r[j]).filter(t=>t!=null)
@@ -79,7 +83,18 @@ function experiment(data,c){
   }
  }
  check(enc.length<=100,'Use fewer columns or categories (100 encoded predictors maximum).')
- const vector=r=>[1,...enc.map(f=>f(r))],X=train.map(o=>vector(o.r)),y=train.map(o=>+o.r[target])
+ const vector=r=>[1,...enc.map(f=>f(r))],X=train.map(o=>vector(o.r))
+ if(classification){
+  if(model==='K-nearest neighbors')check(n*test.length*X[0].length<40000000,'Reduce rows or predictors for nearest neighbors.')
+  const y=train.map(o=>labels.indexOf(o.r[target]))
+  const predict=classAPI.fitClassifier(X,y,labels.length,model,params,{check,dot,randomStream})
+  const scores=test.map(({r,id})=>{
+   const actual=r[target],pred=labels[predict(vector(r))]
+   return [id,actual,pred,actual===pred?'Correct':'Incorrect']
+  })
+  return {...classAPI.classScores(labels,scores),n,removed:rows.length-keep.length}
+ }
+ const y=train.map(o=>+o.r[target])
  const predict=fitRegression(X,y,model,params)
  const scores=test.map(({r,id})=>{
   const actual=+r[target],pred=predict(vector(r))
@@ -120,8 +135,9 @@ const regressors={
  }
 }
 function parameters(model,settings={}){
- check(Object.hasOwn(regressors,model),'Select a regression algorithm.')
- return Object.fromEntries(Object.entries(regressors[model].fields).map(([key,[label,...values]])=>{
+ const library=Object.hasOwn(classAPI.classifiers,model)?classAPI.classifiers:regressors
+ check(Object.hasOwn(library,model),'Select an algorithm.')
+ return Object.fromEntries(Object.entries(library[model].fields).map(([key,[label,...values]])=>{
   const value=settings[key]??values[0]
   check(values.includes(value),'Check '+label)
   return [key,value]

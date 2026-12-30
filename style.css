@@ -10,7 +10,7 @@ button.primary:hover{background:#095e50}
 header,nav,footer,strong,.block,.node,.row{display:flex;align-items:center;gap:9px}
 header{height:72px;padding:0 22px;border-bottom:1px solid var(--line)}
 strong{font-size:23px;letter-spacing:-1px}
-#course{border-left:1px solid var(--line);padding-left:18px;margin-left:10px;color:var(--muted)}
+
 .spacer{flex:1}
 main{display:grid;grid-template-columns:214px minmax(0,1fr) 292px;height:calc(100dvh - 72px);min-height:625px}
 aside{padding:20px;overflow:auto}
@@ -66,7 +66,7 @@ th{position:sticky;top:0;background:#edf3f4}
 .stats{display:flex;gap:8px;margin:15px 0;flex-wrap:wrap}
 .stats div{background:#e8f6f2;padding:14px;flex:1;border-radius:9px;color:#086955}
 .stats b{display:block;font-size:21px}
-@media(max-width:1050px){main{grid-template-columns:172px minmax(0,1fr) 245px}aside{padding:12px}#course{display:none}.block{gap:5px;padding:5px}}
+@media(max-width:1050px){main{grid-template-columns:172px minmax(0,1fr) 245px}aside{padding:12px}.block{gap:5px;padding:5px}}
 @media(max-width:800px){header{flex-wrap:wrap;height:auto;padding:8px;gap:4px}header button{font-size:12px;padding:6px}main{display:flex;flex-direction:column;height:auto}#library{display:flex;overflow:auto;margin:0}#library h4,aside:first-child small,aside:first-child p,aside:first-child h3{display:none}.block{width:auto;white-space:nowrap;margin-right:6px}#work{height:550px}nav{padding:8px}nav b{font-size:13px}aside{overflow:visible}#right{border-top:1px solid var(--line)}}
 
 #lines{pointer-events:none}
@@ -116,3 +116,39 @@ figcaption{color:var(--muted);font-size:13px}
 #inspector select{min-width:0;max-width:100%;padding-inline:6px;font-size:13px}
 #close{position:sticky;float:right;top:0;z-index:5}
 .stats div{min-width:128px}
+
+#modal:has(.tour){width:min(645px,95vw)}
+.tour h2{margin-top:5px}
+.tour p{font-size:15px;line-height:1.6;margin:16px 0}
+.tour details{margin-top:14px;color:var(--muted)}
+.tour summary{cursor:pointer}
+.tour-map{display:grid;grid-template-columns:23% 1fr 24%;margin-top:16px;background:#f3f7f8;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:clamp(9px,2vw,12px);color:#536775}
+.tour-map>div{padding:12px 7px}
+.tour-bar{grid-column:1/-1;display:flex;gap:12px;align-items:center;background:white;border-bottom:1px solid var(--line)}
+.tour-bar b{margin-right:auto;font-size:1.2em;color:var(--ink)}
+.tour-blocks,.tour-settings{background:white}
+.tour-map>div>div{background:white;border:1px solid #ccdadf;border-radius:6px;padding:6px 3px;text-align:center}
+.tour-blocks div,.tour-settings div{margin-top:8px}
+.tour-canvas{display:flex;align-items:center;justify-content:center;background:radial-gradient(#cddbdd 1px,transparent 1px) 0 0/12px 12px}
+.tour-canvas i{height:2px;background:#087864;position:relative;width:22%;min-width:10px}
+.tour-canvas i:before,.tour-canvas i:after{content:"";position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#087864}
+.tour-canvas i:before{left:-3px}
+.tour-canvas i:after{right:-3px}
+[data-focus="blocks"] .tour-blocks,[data-focus="canvas"] .tour-canvas,[data-focus="settings"] .tour-settings,[data-focus="run"] .tour-bar{box-shadow:inset 0 0 0 3px #087864;background-color:#def6eb;color:#075447}
+@media(max-width:520px){#modal:has(.tour){padding:14px}.tour-map>div{padding:8px 3px}.tour-bar{gap:6px}.tour-settings div{overflow-wrap:anywhere}}
+#task{font-size:14px;color:var(--green);border-color:#aacfc5;max-width:150px}
+#name{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.charts figure{min-width:0}
+.matrix td,.matrix th{padding:8px;font-size:13px;text-align:center}
+.matrix tbody th{position:static;text-align:left}
+.matrix td{font-weight:650}
+.classbars{max-height:36vh;overflow:auto;margin:10px 0}
+.species{font-size:13px;overflow-wrap:anywhere;margin:10px 4px 14px}
+.measure{display:grid;grid-template-columns:65px 1fr 65px;gap:6px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}
+.measure b{text-align:right}
+.measure div{background:#e6eff2;border-radius:5px;overflow:hidden}
+.measure i{display:block;height:8px;background:#137965}
+.measure:nth-child(3) i{background:#236caa}
+.measure:nth-child(4) i{background:#7755b0}
+#testRows tr.miss td{background:#ffebdf;color:#833712;font-weight:600}
+@media(max-width:900px){nav{flex-wrap:wrap}#task{padding:6px}}
