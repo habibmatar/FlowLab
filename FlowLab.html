@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowLab · Regression studio</title><style>*{box-sizing:border-box}
+:root{--ink:#182d3d;--green:#097462;--line:#dbe3e7;--muted:#556a79}
+body{margin:0;font:14px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink);background:white}
+button,input,select{font:inherit;color:inherit}
+button,select{background:white;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer}
+button:hover,select:hover{background:#edf8f6;border-color:#70b1a7}
+button:disabled{opacity:.55;cursor:default}
+button.primary{background:var(--green);color:white;border-color:transparent}
+button.primary:hover{background:#095e50}
+header,nav,footer,strong,.block,.node,.row{display:flex;align-items:center;gap:9px}
+header{height:72px;padding:0 22px;border-bottom:1px solid var(--line)}
+strong{font-size:23px;letter-spacing:-1px}
+#course{border-left:1px solid var(--line);padding-left:18px;margin-left:10px;color:var(--muted)}
+.spacer{flex:1}
+main{display:grid;grid-template-columns:214px minmax(0,1fr) 292px;height:calc(100dvh - 72px);min-height:625px}
+aside{padding:20px;overflow:auto}
+#right{border-left:1px solid var(--line)}
+aside:first-child{border-right:1px solid var(--line)}
+h2,h3,h4,p{margin:0 0 10px}
+h2{font-size:23px;letter-spacing:-.5px}h3{font-size:18px}
+p,small,footer{color:var(--muted)}
+h4,small{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;font-weight:700}
+h4{margin:20px 0 8px;color:var(--muted)}
+.block{width:100%;padding:8px;margin:6px 0;text-align:left;cursor:grab;font-size:13px}
+.icon{display:grid;place-items:center;flex:none;width:31px;height:31px;background:var(--t);color:var(--c);border-radius:8px}
+.icon svg{width:19px;height:19px}
+#library{margin-bottom:25px}
+#work{display:flex;flex-direction:column;min-width:0}
+nav,footer{padding:12px 18px;border-bottom:1px solid var(--line)}
+nav b{font-size:16px}
+nav button,footer button{padding:5px 10px;font-size:13px}
+footer{border-top:1px solid var(--line);font-size:13px}
+#board{flex:1;overflow:auto;background:radial-gradient(#d3dfe2 1px,transparent 1px) 0 0/18px 18px,#f6f9fa;position:relative}
+#scene{position:absolute;transform-origin:top left}
+#lines{position:absolute;width:100%;height:100%;overflow:visible}
+.node{width:214px;height:112px;position:absolute;background:white;box-shadow:0 3px 9px #14334910;border:1px solid #cbd7de;border-radius:12px;padding:12px;cursor:grab;user-select:none;touch-action:none}
+.node.sel{outline:2px solid var(--green);outline-offset:2px}
+.node b,.node span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:144px}
+.node span{font-size:12px;color:var(--muted);margin-top:3px}
+.port{position:absolute;border:2px solid var(--c);background:white;width:15px;height:15px;border-radius:100%;padding:0;transform:translate(-50%,-50%);touch-action:none}
+.port.on,.port:hover{background:var(--c);box-shadow:0 0 0 3px white}
+.port.pending{outline:5px solid #f1bb62}
+#progress{border-bottom:1px solid var(--line);margin-bottom:20px;padding-bottom:17px}
+progress{height:8px;width:100%;accent-color:var(--green)}
+#progress p{font-size:13px;margin:8px 0 0}
+#inspector select,#inspector>button,article select{width:100%;margin:5px 0}
+label{display:block;margin:8px 0;font-weight:500}
+input{accent-color:var(--green)}
+input[type=range]{width:100%}
+.list{max-height:265px;overflow:auto;border-block:1px solid var(--line);margin-bottom:12px}
+.tip{background:#e8f6f2;padding:13px;border-radius:9px;color:#155b51;margin:14px 0}
+.danger{color:#a13d33}
+#status{position:fixed;bottom:65px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#173546;color:white;box-shadow:0 4px 16px #0002;border-radius:10px;z-index:4;pointer-events:none}
+#status:empty{display:none}
+dialog{color:inherit;border:none;border-radius:16px;width:min(935px,95vw);padding:30px;max-height:90vh}
+dialog::backdrop{background:#11283780}
+#close{position:absolute;right:14px;top:14px;font-size:22px;padding:0 10px}
+article h2{margin-right:35px}
+.scroll{overflow:auto;max-height:35vh;margin:15px 0}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:#edf3f4}
+.result-actions{margin-top:16px;flex-wrap:wrap}
+.stats{display:flex;gap:8px;margin:15px 0;flex-wrap:wrap}
+.stats div{background:#e8f6f2;padding:14px;flex:1;border-radius:9px;color:#086955}
+.stats b{display:block;font-size:21px}
+@media(max-width:1050px){main{grid-template-columns:172px minmax(0,1fr) 245px}aside{padding:12px}#course{display:none}.block{gap:5px;padding:5px}}
+@media(max-width:800px){header{flex-wrap:wrap;height:auto;padding:8px;gap:4px}header button{font-size:12px;padding:6px}main{display:flex;flex-direction:column;height:auto}#library{display:flex;overflow:auto;margin:0}#library h4,aside:first-child small,aside:first-child p,aside:first-child h3{display:none}.block{width:auto;white-space:nowrap;margin-right:6px}#work{height:550px}nav{padding:8px}nav b{font-size:13px}aside{overflow:visible}#right{border-top:1px solid var(--line)}}
+
+#lines{pointer-events:none}
+#lines g{pointer-events:visiblePainted}
+#scene{overflow:clip}
+#inspector{overflow-wrap:anywhere}
+
+.block[aria-pressed="true"]{outline:2px solid var(--green);background:#edf8f6;opacity:1!important}
+.heading{display:flex;align-items:center;gap:9px}
+.multi .heading{position:absolute;top:17px;left:0;width:100%;justify-content:center;gap:5px}
+.multi .heading .icon{width:21px;height:21px;border-radius:6px}
+.multi .heading svg{width:15px;height:15px}
+.multi .heading span,.node .signal{display:none}
+.multi[data-i="1"] .heading span{display:block;position:absolute;top:68px;left:0;width:100%;max-width:none;text-align:center;margin:0}
+.top-input .heading{top:30px;line-height:20px}
+.top-input .heading .icon{height:18px;width:18px}
+.multi .signal{display:block;position:absolute;font-size:12px;font-weight:600;line-height:19px;margin:0;color:var(--c);background:var(--t);border-radius:5px;padding:0 4px;overflow:visible;max-width:none;cursor:crosshair}
+.port{cursor:crosshair}
+.port.l .signal{left:15px;top:50%;transform:translateY(-50%)}
+.port.r .signal{right:15px;top:50%;transform:translateY(-50%)}
+.port.b .signal,.port.t .signal{left:50%;transform:translateX(-50%)}
+.port.b .signal{bottom:14px}
+.port.t .signal{top:13px}
+.port.match{outline:3px solid #07825c;outline-offset:3px;background:#bdf7d5}
+.port.match .signal{color:white;background:#07684c}
+.port.pending .signal{background:#ffdf94;color:#573800}
+.port:hover .signal,.port:focus-visible .signal{box-shadow:0 0 0 1px currentColor}
+.node .heading span{white-space:normal;line-height:1.25}
+.multi .heading{font-size:15px;gap:8px}
+.multi .heading .icon{width:24px;height:24px}
+.multi .heading svg{width:17px;height:17px}
+.multi .port.l .signal{left:13px}
+.multi .port.r .signal{right:13px}
+.multi .port.b .signal{bottom:11px}
+.multi .port.t .signal{top:11px}
+.check-head{display:flex;justify-content:space-between;margin:14px 0 6px}
+.check-head span{color:var(--muted)}
+.all{font-weight:650;color:var(--green)}
+td.missing{background:#ffe0d9;color:#912c1d;font-weight:bold}
+td.imputed{background:#fff2bd;color:#715100}
+.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;background:#f2f6f8}
+.scroll th:first-child{z-index:1}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:14px;margin:16px 0 22px}
+figure{margin:0;border:1px solid var(--line);border-radius:12px;padding:14px}
+figure svg{display:block;width:100%;margin:8px 0;font-size:11px;fill:#465b69;font-variant-numeric:tabular-nums}
+figcaption{color:var(--muted);font-size:13px}
+#inspector select{min-width:0;max-width:100%;padding-inline:6px;font-size:13px}
+#close{position:sticky;float:right;top:0;z-index:5}
+.stats div{min-width:128px}
+</style></head>
+<body>
+<header><strong><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#117968"/><path d="M9 10H22V22H9" stroke="white" fill="none" stroke-width="2"/><g fill="#aff6c7"><circle cx="9" cy="10" r="4"/><circle cx="22" cy="22" r="4"/><circle cx="9" cy="22" r="3"/></g></svg>FlowLab</strong><span id="course"></span><div class="spacer"></div><button id="guide">Lab guide</button><button id="open">Open</button><button id="save">Save project</button><button class="primary" id="run">▶ &nbsp; Run workflow</button></header>
+<main>
+<aside><h3>Blocks</h3><p>Drag or select, then click the canvas.</p><div id="library"></div><small>Runs on this device</small></aside>
+<section id="work">
+<nav><b id="name"></b><div class="spacer"></div><button id="clear">Clear</button></nav>
+<div id="board"><div id="scene"><svg id="lines"></svg><div id="nodes"></div></div></div>
+<footer><span id="count"></span><div class="spacer"></div><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></footer>
+</section>
+<aside id="right"><div id="progress"></div><div id="inspector"></div></aside>
+</main>
+<div id="status" role="status"></div>
+<dialog id="modal"><button id="close" aria-label="Close">×</button><article></article></dialog>
+<input type="file" hidden id="file" accept=".csv"><input type="file" hidden id="project" accept=".json">
+<script>
+const datasets = {"Automobiles": "risk,normalized-losses,make,fuel,aspiration,doors,body,drive,engine-location,wheel-base,length,width,height,curb-weight,engine-type,cylinders,engine-size,fuel-system,bore,stroke,compression-ratio,horsepower,peak-rpm,city-mpg,highway-mpg,price\n3,,alfa-romero,gas,std,two,convertible,rwd,front,88.60,168.80,64.10,48.80,2548,dohc,four,130,mpfi,3.47,2.68,9.00,111,5000,21,27,13495\n3,,alfa-romero,gas,std,two,convertible,rwd,front,88.60,168.80,64.10,48.80,2548,dohc,four,130,mpfi,3.47,2.68,9.00,111,5000,21,27,16500\n1,,alfa-romero,gas,std,two,hatchback,rwd,front,94.50,171.20,65.50,52.40,2823,ohcv,six,152,mpfi,2.68,3.47,9.00,154,5000,19,26,16500\n2,164,audi,gas,std,four,sedan,fwd,front,99.80,176.60,66.20,54.30,2337,ohc,four,109,mpfi,3.19,3.40,10.00,102,5500,24,30,13950\n2,164,audi,gas,std,four,sedan,4wd,front,99.40,176.60,66.40,54.30,2824,ohc,five,136,mpfi,3.19,3.40,8.00,115,5500,18,22,17450\n2,,audi,gas,std,two,sedan,fwd,front,99.80,177.30,66.30,53.10,2507,ohc,five,136,mpfi,3.19,3.40,8.50,110,5500,19,25,15250\n1,158,audi,gas,std,four,sedan,fwd,front,105.80,192.70,71.40,55.70,2844,ohc,five,136,mpfi,3.19,3.40,8.50,110,5500,19,25,17710\n1,,audi,gas,std,four,wagon,fwd,front,105.80,192.70,71.40,55.70,2954,ohc,five,136,mpfi,3.19,3.40,8.50,110,5500,19,25,18920\n1,158,audi,gas,turbo,four,sedan,fwd,front,105.80,192.70,71.40,55.90,3086,ohc,five,131,mpfi,3.13,3.40,8.30,140,5500,17,20,23875\n0,,audi,gas,turbo,two,hatchback,4wd,front,99.50,178.20,67.90,52.00,3053,ohc,five,131,mpfi,3.13,3.40,7.00,160,5500,16,22,\n2,192,bmw,gas,std,two,sedan,rwd,front,101.20,176.80,64.80,54.30,2395,ohc,four,108,mpfi,3.50,2.80,8.80,101,5800,23,29,16430\n0,192,bmw,gas,std,four,sedan,rwd,front,101.20,176.80,64.80,54.30,2395,ohc,four,108,mpfi,3.50,2.80,8.80,101,5800,23,29,16925\n0,188,bmw,gas,std,two,sedan,rwd,front,101.20,176.80,64.80,54.30,2710,ohc,six,164,mpfi,3.31,3.19,9.00,121,4250,21,28,20970\n0,188,bmw,gas,std,four,sedan,rwd,front,101.20,176.80,64.80,54.30,2765,ohc,six,164,mpfi,3.31,3.19,9.00,121,4250,21,28,21105\n1,,bmw,gas,std,four,sedan,rwd,front,103.50,189.00,66.90,55.70,3055,ohc,six,164,mpfi,3.31,3.19,9.00,121,4250,20,25,24565\n0,,bmw,gas,std,four,sedan,rwd,front,103.50,189.00,66.90,55.70,3230,ohc,six,209,mpfi,3.62,3.39,8.00,182,5400,16,22,30760\n0,,bmw,gas,std,two,sedan,rwd,front,103.50,193.80,67.90,53.70,3380,ohc,six,209,mpfi,3.62,3.39,8.00,182,5400,16,22,41315\n0,,bmw,gas,std,four,sedan,rwd,front,110.00,197.00,70.90,56.30,3505,ohc,six,209,mpfi,3.62,3.39,8.00,182,5400,15,20,36880\n2,121,chevrolet,gas,std,two,hatchback,fwd,front,88.40,141.10,60.30,53.20,1488,l,three,61,2bbl,2.91,3.03,9.50,48,5100,47,53,5151\n1,98,chevrolet,gas,std,two,hatchback,fwd,front,94.50,155.90,63.60,52.00,1874,ohc,four,90,2bbl,3.03,3.11,9.60,70,5400,38,43,6295\n0,81,chevrolet,gas,std,four,sedan,fwd,front,94.50,158.80,63.60,52.00,1909,ohc,four,90,2bbl,3.03,3.11,9.60,70,5400,38,43,6575\n1,118,dodge,gas,std,two,hatchback,fwd,front,93.70,157.30,63.80,50.80,1876,ohc,four,90,2bbl,2.97,3.23,9.41,68,5500,37,41,5572\n1,118,dodge,gas,std,two,hatchback,fwd,front,93.70,157.30,63.80,50.80,1876,ohc,four,90,2bbl,2.97,3.23,9.40,68,5500,31,38,6377\n1,118,dodge,gas,turbo,two,hatchback,fwd,front,93.70,157.30,63.80,50.80,2128,ohc,four,98,mpfi,3.03,3.39,7.60,102,5500,24,30,7957\n1,148,dodge,gas,std,four,hatchback,fwd,front,93.70,157.30,63.80,50.60,1967,ohc,four,90,2bbl,2.97,3.23,9.40,68,5500,31,38,6229\n1,148,dodge,gas,std,four,sedan,fwd,front,93.70,157.30,63.80,50.60,1989,ohc,four,90,2bbl,2.97,3.23,9.40,68,5500,31,38,6692\n1,148,dodge,gas,std,four,sedan,fwd,front,93.70,157.30,63.80,50.60,1989,ohc,four,90,2bbl,2.97,3.23,9.40,68,5500,31,38,7609\n1,148,dodge,gas,turbo,,sedan,fwd,front,93.70,157.30,63.80,50.60,2191,ohc,four,98,mpfi,3.03,3.39,7.60,102,5500,24,30,8558\n-1,110,dodge,gas,std,four,wagon,fwd,front,103.30,174.60,64.60,59.80,2535,ohc,four,122,2bbl,3.34,3.46,8.50,88,5000,24,30,8921\n3,145,dodge,gas,turbo,two,hatchback,fwd,front,95.90,173.20,66.30,50.20,2811,ohc,four,156,mfi,3.60,3.90,7.00,145,5000,19,24,12964\n2,137,honda,gas,std,two,hatchback,fwd,front,86.60,144.60,63.90,50.80,1713,ohc,four,92,1bbl,2.91,3.41,9.60,58,4800,49,54,6479\n2,137,honda,gas,std,two,hatchback,fwd,front,86.60,144.60,63.90,50.80,1819,ohc,four,92,1bbl,2.91,3.41,9.20,76,6000,31,38,6855\n1,101,honda,gas,std,two,hatchback,fwd,front,93.70,150.00,64.00,52.60,1837,ohc,four,79,1bbl,2.91,3.07,10.10,60,5500,38,42,5399\n1,101,honda,gas,std,two,hatchback,fwd,front,93.70,150.00,64.00,52.60,1940,ohc,four,92,1bbl,2.91,3.41,9.20,76,6000,30,34,6529\n1,101,honda,gas,std,two,hatchback,fwd,front,93.70,150.00,64.00,52.60,1956,ohc,four,92,1bbl,2.91,3.41,9.20,76,6000,30,34,7129\n0,110,honda,gas,std,four,sedan,fwd,front,96.50,163.40,64.00,54.50,2010,ohc,four,92,1bbl,2.91,3.41,9.20,76,6000,30,34,7295\n0,78,honda,gas,std,four,wagon,fwd,front,96.50,157.10,63.90,58.30,2024,ohc,four,92,1bbl,2.92,3.41,9.20,76,6000,30,34,7295\n0,106,honda,gas,std,two,hatchback,fwd,front,96.50,167.50,65.20,53.30,2236,ohc,four,110,1bbl,3.15,3.58,9.00,86,5800,27,33,7895\n0,106,honda,gas,std,two,hatchback,fwd,front,96.50,167.50,65.20,53.30,2289,ohc,four,110,1bbl,3.15,3.58,9.00,86,5800,27,33,9095\n0,85,honda,gas,std,four,sedan,fwd,front,96.50,175.40,65.20,54.10,2304,ohc,four,110,1bbl,3.15,3.58,9.00,86,5800,27,33,8845\n0,85,honda,gas,std,four,sedan,fwd,front,96.50,175.40,62.50,54.10,2372,ohc,four,110,1bbl,3.15,3.58,9.00,86,5800,27,33,10295\n0,85,honda,gas,std,four,sedan,fwd,front,96.50,175.40,65.20,54.10,2465,ohc,four,110,mpfi,3.15,3.58,9.00,101,5800,24,28,12945\n1,107,honda,gas,std,two,sedan,fwd,front,96.50,169.10,66.00,51.00,2293,ohc,four,110,2bbl,3.15,3.58,9.10,100,5500,25,31,10345\n0,,isuzu,gas,std,four,sedan,rwd,front,94.30,170.70,61.80,53.50,2337,ohc,four,111,2bbl,3.31,3.23,8.50,78,4800,24,29,6785\n1,,isuzu,gas,std,two,sedan,fwd,front,94.50,155.90,63.60,52.00,1874,ohc,four,90,2bbl,3.03,3.11,9.60,70,5400,38,43,\n0,,isuzu,gas,std,four,sedan,fwd,front,94.50,155.90,63.60,52.00,1909,ohc,four,90,2bbl,3.03,3.11,9.60,70,5400,38,43,\n2,,isuzu,gas,std,two,hatchback,rwd,front,96.00,172.60,65.20,51.40,2734,ohc,four,119,spfi,3.43,3.23,9.20,90,5000,24,29,11048\n0,145,jaguar,gas,std,four,sedan,rwd,front,113.00,199.60,69.60,52.80,4066,dohc,six,258,mpfi,3.63,4.17,8.10,176,4750,15,19,32250\n0,,jaguar,gas,std,four,sedan,rwd,front,113.00,199.60,69.60,52.80,4066,dohc,six,258,mpfi,3.63,4.17,8.10,176,4750,15,19,35550\n0,,jaguar,gas,std,two,sedan,rwd,front,102.00,191.70,70.60,47.80,3950,ohcv,twelve,326,mpfi,3.54,2.76,11.50,262,5000,13,17,36000\n1,104,mazda,gas,std,two,hatchback,fwd,front,93.10,159.10,64.20,54.10,1890,ohc,four,91,2bbl,3.03,3.15,9.00,68,5000,30,31,5195\n1,104,mazda,gas,std,two,hatchback,fwd,front,93.10,159.10,64.20,54.10,1900,ohc,four,91,2bbl,3.03,3.15,9.00,68,5000,31,38,6095\n1,104,mazda,gas,std,two,hatchback,fwd,front,93.10,159.10,64.20,54.10,1905,ohc,four,91,2bbl,3.03,3.15,9.00,68,5000,31,38,6795\n1,113,mazda,gas,std,four,sedan,fwd,front,93.10,166.80,64.20,54.10,1945,ohc,four,91,2bbl,3.03,3.15,9.00,68,5000,31,38,6695\n1,113,mazda,gas,std,four,sedan,fwd,front,93.10,166.80,64.20,54.10,1950,ohc,four,91,2bbl,3.08,3.15,9.00,68,5000,31,38,7395\n3,150,mazda,gas,std,two,hatchback,rwd,front,95.30,169.00,65.70,49.60,2380,rotor,two,70,4bbl,,,9.40,101,6000,17,23,10945\n3,150,mazda,gas,std,two,hatchback,rwd,front,95.30,169.00,65.70,49.60,2380,rotor,two,70,4bbl,,,9.40,101,6000,17,23,11845\n3,150,mazda,gas,std,two,hatchback,rwd,front,95.30,169.00,65.70,49.60,2385,rotor,two,70,4bbl,,,9.40,101,6000,17,23,13645\n3,150,mazda,gas,std,two,hatchback,rwd,front,95.30,169.00,65.70,49.60,2500,rotor,two,80,mpfi,,,9.40,135,6000,16,23,15645\n1,129,mazda,gas,std,two,hatchback,fwd,front,98.80,177.80,66.50,53.70,2385,ohc,four,122,2bbl,3.39,3.39,8.60,84,4800,26,32,8845\n0,115,mazda,gas,std,four,sedan,fwd,front,98.80,177.80,66.50,55.50,2410,ohc,four,122,2bbl,3.39,3.39,8.60,84,4800,26,32,8495\n1,129,mazda,gas,std,two,hatchback,fwd,front,98.80,177.80,66.50,53.70,2385,ohc,four,122,2bbl,3.39,3.39,8.60,84,4800,26,32,10595\n0,115,mazda,gas,std,four,sedan,fwd,front,98.80,177.80,66.50,55.50,2410,ohc,four,122,2bbl,3.39,3.39,8.60,84,4800,26,32,10245\n0,,mazda,diesel,std,,sedan,fwd,front,98.80,177.80,66.50,55.50,2443,ohc,four,122,idi,3.39,3.39,22.70,64,4650,36,42,10795\n0,115,mazda,gas,std,four,hatchback,fwd,front,98.80,177.80,66.50,55.50,2425,ohc,four,122,2bbl,3.39,3.39,8.60,84,4800,26,32,11245\n0,118,mazda,gas,std,four,sedan,rwd,front,104.90,175.00,66.10,54.40,2670,ohc,four,140,mpfi,3.76,3.16,8.00,120,5000,19,27,18280\n0,,mazda,diesel,std,four,sedan,rwd,front,104.90,175.00,66.10,54.40,2700,ohc,four,134,idi,3.43,3.64,22.00,72,4200,31,39,18344\n-1,93,mercedes-benz,diesel,turbo,four,sedan,rwd,front,110.00,190.90,70.30,56.50,3515,ohc,five,183,idi,3.58,3.64,21.50,123,4350,22,25,25552\n-1,93,mercedes-benz,diesel,turbo,four,wagon,rwd,front,110.00,190.90,70.30,58.70,3750,ohc,five,183,idi,3.58,3.64,21.50,123,4350,22,25,28248\n0,93,mercedes-benz,diesel,turbo,two,hardtop,rwd,front,106.70,187.50,70.30,54.90,3495,ohc,five,183,idi,3.58,3.64,21.50,123,4350,22,25,28176\n-1,93,mercedes-benz,diesel,turbo,four,sedan,rwd,front,115.60,202.60,71.70,56.30,3770,ohc,five,183,idi,3.58,3.64,21.50,123,4350,22,25,31600\n-1,,mercedes-benz,gas,std,four,sedan,rwd,front,115.60,202.60,71.70,56.50,3740,ohcv,eight,234,mpfi,3.46,3.10,8.30,155,4750,16,18,34184\n3,142,mercedes-benz,gas,std,two,convertible,rwd,front,96.60,180.30,70.50,50.80,3685,ohcv,eight,234,mpfi,3.46,3.10,8.30,155,4750,16,18,35056\n0,,mercedes-benz,gas,std,four,sedan,rwd,front,120.90,208.10,71.70,56.70,3900,ohcv,eight,308,mpfi,3.80,3.35,8.00,184,4500,14,16,40960\n1,,mercedes-benz,gas,std,two,hardtop,rwd,front,112.00,199.20,72.00,55.40,3715,ohcv,eight,304,mpfi,3.80,3.35,8.00,184,4500,14,16,45400\n1,,mercury,gas,turbo,two,hatchback,rwd,front,102.70,178.40,68.00,54.80,2910,ohc,four,140,mpfi,3.78,3.12,8.00,175,5000,19,24,16503\n2,161,mitsubishi,gas,std,two,hatchback,fwd,front,93.70,157.30,64.40,50.80,1918,ohc,four,92,2bbl,2.97,3.23,9.40,68,5500,37,41,5389\n2,161,mitsubishi,gas,std,two,hatchback,fwd,front,93.70,157.30,64.40,50.80,1944,ohc,four,92,2bbl,2.97,3.23,9.40,68,5500,31,38,6189\n2,161,mitsubishi,gas,std,two,hatchback,fwd,front,93.70,157.30,64.40,50.80,2004,ohc,four,92,2bbl,2.97,3.23,9.40,68,5500,31,38,6669\n1,161,mitsubishi,gas,turbo,two,hatchback,fwd,front,93,157.30,63.80,50.80,2145,ohc,four,98,spdi,3.03,3.39,7.60,102,5500,24,30,7689\n3,153,mitsubishi,gas,turbo,two,hatchback,fwd,front,96.30,173.00,65.40,49.40,2370,ohc,four,110,spdi,3.17,3.46,7.50,116,5500,23,30,9959\n3,153,mitsubishi,gas,std,two,hatchback,fwd,front,96.30,173.00,65.40,49.40,2328,ohc,four,122,2bbl,3.35,3.46,8.50,88,5000,25,32,8499\n3,,mitsubishi,gas,turbo,two,hatchback,fwd,front,95.90,173.20,66.30,50.20,2833,ohc,four,156,spdi,3.58,3.86,7.00,145,5000,19,24,12629\n3,,mitsubishi,gas,turbo,two,hatchback,fwd,front,95.90,173.20,66.30,50.20,2921,ohc,four,156,spdi,3.59,3.86,7.00,145,5000,19,24,14869\n3,,mitsubishi,gas,turbo,two,hatchback,fwd,front,95.90,173.20,66.30,50.20,2926,ohc,four,156,spdi,3.59,3.86,7.00,145,5000,19,24,14489\n1,125,mitsubishi,gas,std,four,sedan,fwd,front,96.30,172.40,65.40,51.60,2365,ohc,four,122,2bbl,3.35,3.46,8.50,88,5000,25,32,6989\n1,125,mitsubishi,gas,std,four,sedan,fwd,front,96.30,172.40,65.40,51.60,2405,ohc,four,122,2bbl,3.35,3.46,8.50,88,5000,25,32,8189\n1,125,mitsubishi,gas,turbo,four,sedan,fwd,front,96.30,172.40,65.40,51.60,2403,ohc,four,110,spdi,3.17,3.46,7.50,116,5500,23,30,9279\n-1,137,mitsubishi,gas,std,four,sedan,fwd,front,96.30,172.40,65.40,51.60,2403,ohc,four,110,spdi,3.17,3.46,7.50,116,5500,23,30,9279\n1,128,nissan,gas,std,two,sedan,fwd,front,94.50,165.30,63.80,54.50,1889,ohc,four,97,2bbl,3.15,3.29,9.40,69,5200,31,37,5499\n1,128,nissan,diesel,std,two,sedan,fwd,front,94.50,165.30,63.80,54.50,2017,ohc,four,103,idi,2.99,3.47,21.90,55,4800,45,50,7099\n1,128,nissan,gas,std,two,sedan,fwd,front,94.50,165.30,63.80,54.50,1918,ohc,four,97,2bbl,3.15,3.29,9.40,69,5200,31,37,6649\n1,122,nissan,gas,std,four,sedan,fwd,front,94.50,165.30,63.80,54.50,1938,ohc,four,97,2bbl,3.15,3.29,9.40,69,5200,31,37,6849\n1,103,nissan,gas,std,four,wagon,fwd,front,94.50,170.20,63.80,53.50,2024,ohc,four,97,2bbl,3.15,3.29,9.40,69,5200,31,37,7349\n1,128,nissan,gas,std,two,sedan,fwd,front,94.50,165.30,63.80,54.50,1951,ohc,four,97,2bbl,3.15,3.29,9.40,69,5200,31,37,7299\n1,128,nissan,gas,std,two,hatchback,fwd,front,94.50,165.60,63.80,53.30,2028,ohc,four,97,2bbl,3.15,3.29,9.40,69,5200,31,37,7799\n1,122,nissan,gas,std,four,sedan,fwd,front,94.50,165.30,63.80,54.50,1971,ohc,four,97,2bbl,3.15,3.29,9.40,69,5200,31,37,7499\n1,103,nissan,gas,std,four,wagon,fwd,front,94.50,170.20,63.80,53.50,2037,ohc,four,97,2bbl,3.15,3.29,9.40,69,5200,31,37,7999\n2,168,nissan,gas,std,two,hardtop,fwd,front,95.10,162.40,63.80,53.30,2008,ohc,four,97,2bbl,3.15,3.29,9.40,69,5200,31,37,8249\n0,106,nissan,gas,std,four,hatchback,fwd,front,97.20,173.40,65.20,54.70,2324,ohc,four,120,2bbl,3.33,3.47,8.50,97,5200,27,34,8949\n0,106,nissan,gas,std,four,sedan,fwd,front,97.20,173.40,65.20,54.70,2302,ohc,four,120,2bbl,3.33,3.47,8.50,97,5200,27,34,9549\n0,128,nissan,gas,std,four,sedan,fwd,front,100.40,181.70,66.50,55.10,3095,ohcv,six,181,mpfi,3.43,3.27,9.00,152,5200,17,22,13499\n0,108,nissan,gas,std,four,wagon,fwd,front,100.40,184.60,66.50,56.10,3296,ohcv,six,181,mpfi,3.43,3.27,9.00,152,5200,17,22,14399\n0,108,nissan,gas,std,four,sedan,fwd,front,100.40,184.60,66.50,55.10,3060,ohcv,six,181,mpfi,3.43,3.27,9.00,152,5200,19,25,13499\n3,194,nissan,gas,std,two,hatchback,rwd,front,91.30,170.70,67.90,49.70,3071,ohcv,six,181,mpfi,3.43,3.27,9.00,160,5200,19,25,17199\n3,194,nissan,gas,turbo,two,hatchback,rwd,front,91.30,170.70,67.90,49.70,3139,ohcv,six,181,mpfi,3.43,3.27,7.80,200,5200,17,23,19699\n1,231,nissan,gas,std,two,hatchback,rwd,front,99.20,178.50,67.90,49.70,3139,ohcv,six,181,mpfi,3.43,3.27,9.00,160,5200,19,25,18399\n0,161,peugot,gas,std,four,sedan,rwd,front,107.90,186.70,68.40,56.70,3020,l,four,120,mpfi,3.46,3.19,8.40,97,5000,19,24,11900\n0,161,peugot,diesel,turbo,four,sedan,rwd,front,107.90,186.70,68.40,56.70,3197,l,four,152,idi,3.70,3.52,21.00,95,4150,28,33,13200\n0,,peugot,gas,std,four,wagon,rwd,front,114.20,198.90,68.40,58.70,3230,l,four,120,mpfi,3.46,3.19,8.40,97,5000,19,24,12440\n0,,peugot,diesel,turbo,four,wagon,rwd,front,114.20,198.90,68.40,58.70,3430,l,four,152,idi,3.70,3.52,21.00,95,4150,25,25,13860\n0,161,peugot,gas,std,four,sedan,rwd,front,107.90,186.70,68.40,56.70,3075,l,four,120,mpfi,3.46,2.19,8.40,95,5000,19,24,15580\n0,161,peugot,diesel,turbo,four,sedan,rwd,front,107.90,186.70,68.40,56.70,3252,l,four,152,idi,3.70,3.52,21.00,95,4150,28,33,16900\n0,,peugot,gas,std,four,wagon,rwd,front,114.20,198.90,68.40,56.70,3285,l,four,120,mpfi,3.46,2.19,8.40,95,5000,19,24,16695\n0,,peugot,diesel,turbo,four,wagon,rwd,front,114.20,198.90,68.40,58.70,3485,l,four,152,idi,3.70,3.52,21.00,95,4150,25,25,17075\n0,161,peugot,gas,std,four,sedan,rwd,front,107.90,186.70,68.40,56.70,3075,l,four,120,mpfi,3.46,3.19,8.40,97,5000,19,24,16630\n0,161,peugot,diesel,turbo,four,sedan,rwd,front,107.90,186.70,68.40,56.70,3252,l,four,152,idi,3.70,3.52,21.00,95,4150,28,33,17950\n0,161,peugot,gas,turbo,four,sedan,rwd,front,108.00,186.70,68.30,56.00,3130,l,four,134,mpfi,3.61,3.21,7.00,142,5600,18,24,18150\n1,119,plymouth,gas,std,two,hatchback,fwd,front,93.70,157.30,63.80,50.80,1918,ohc,four,90,2bbl,2.97,3.23,9.40,68,5500,37,41,5572\n1,119,plymouth,gas,turbo,two,hatchback,fwd,front,93.70,157.30,63.80,50.80,2128,ohc,four,98,spdi,3.03,3.39,7.60,102,5500,24,30,7957\n1,154,plymouth,gas,std,four,hatchback,fwd,front,93.70,157.30,63.80,50.60,1967,ohc,four,90,2bbl,2.97,3.23,9.40,68,5500,31,38,6229\n1,154,plymouth,gas,std,four,sedan,fwd,front,93.70,167.30,63.80,50.80,1989,ohc,four,90,2bbl,2.97,3.23,9.40,68,5500,31,38,6692\n1,154,plymouth,gas,std,four,sedan,fwd,front,93.70,167.30,63.80,50.80,2191,ohc,four,98,2bbl,2.97,3.23,9.40,68,5500,31,38,7609\n-1,74,plymouth,gas,std,four,wagon,fwd,front,103.30,174.60,64.60,59.80,2535,ohc,four,122,2bbl,3.35,3.46,8.50,88,5000,24,30,8921\n3,,plymouth,gas,turbo,two,hatchback,rwd,front,95.90,173.20,66.30,50.20,2818,ohc,four,156,spdi,3.59,3.86,7.00,145,5000,19,24,12764\n3,186,porsche,gas,std,two,hatchback,rwd,front,94.50,168.90,68.30,50.20,2778,ohc,four,151,mpfi,3.94,3.11,9.50,143,5500,19,27,22018\n3,,porsche,gas,std,two,hardtop,rwd,rear,89.50,168.90,65.00,51.60,2756,ohcf,six,194,mpfi,3.74,2.90,9.50,207,5900,17,25,32528\n3,,porsche,gas,std,two,hardtop,rwd,rear,89.50,168.90,65.00,51.60,2756,ohcf,six,194,mpfi,3.74,2.90,9.50,207,5900,17,25,34028\n3,,porsche,gas,std,two,convertible,rwd,rear,89.50,168.90,65.00,51.60,2800,ohcf,six,194,mpfi,3.74,2.90,9.50,207,5900,17,25,37028\n1,,porsche,gas,std,two,hatchback,rwd,front,98.40,175.70,72.30,50.50,3366,dohcv,eight,203,mpfi,3.94,3.11,10.00,288,5750,17,28,\n0,,renault,gas,std,four,wagon,fwd,front,96.10,181.50,66.50,55.20,2579,ohc,four,132,mpfi,3.46,3.90,8.70,,,23,31,9295\n2,,renault,gas,std,two,hatchback,fwd,front,96.10,176.80,66.60,50.50,2460,ohc,four,132,mpfi,3.46,3.90,8.70,,,23,31,9895\n3,150,saab,gas,std,two,hatchback,fwd,front,99.10,186.60,66.50,56.10,2658,ohc,four,121,mpfi,3.54,3.07,9.31,110,5250,21,28,11850\n2,104,saab,gas,std,four,sedan,fwd,front,99.10,186.60,66.50,56.10,2695,ohc,four,121,mpfi,3.54,3.07,9.30,110,5250,21,28,12170\n3,150,saab,gas,std,two,hatchback,fwd,front,99.10,186.60,66.50,56.10,2707,ohc,four,121,mpfi,2.54,2.07,9.30,110,5250,21,28,15040\n2,104,saab,gas,std,four,sedan,fwd,front,99.10,186.60,66.50,56.10,2758,ohc,four,121,mpfi,3.54,3.07,9.30,110,5250,21,28,15510\n3,150,saab,gas,turbo,two,hatchback,fwd,front,99.10,186.60,66.50,56.10,2808,dohc,four,121,mpfi,3.54,3.07,9.00,160,5500,19,26,18150\n2,104,saab,gas,turbo,four,sedan,fwd,front,99.10,186.60,66.50,56.10,2847,dohc,four,121,mpfi,3.54,3.07,9.00,160,5500,19,26,18620\n2,83,subaru,gas,std,two,hatchback,fwd,front,93.70,156.90,63.40,53.70,2050,ohcf,four,97,2bbl,3.62,2.36,9.00,69,4900,31,36,5118\n2,83,subaru,gas,std,two,hatchback,fwd,front,93.70,157.90,63.60,53.70,2120,ohcf,four,108,2bbl,3.62,2.64,8.70,73,4400,26,31,7053\n2,83,subaru,gas,std,two,hatchback,4wd,front,93.30,157.30,63.80,55.70,2240,ohcf,four,108,2bbl,3.62,2.64,8.70,73,4400,26,31,7603\n0,102,subaru,gas,std,four,sedan,fwd,front,97.20,172.00,65.40,52.50,2145,ohcf,four,108,2bbl,3.62,2.64,9.50,82,4800,32,37,7126\n0,102,subaru,gas,std,four,sedan,fwd,front,97.20,172.00,65.40,52.50,2190,ohcf,four,108,2bbl,3.62,2.64,9.50,82,4400,28,33,7775\n0,102,subaru,gas,std,four,sedan,fwd,front,97.20,172.00,65.40,52.50,2340,ohcf,four,108,mpfi,3.62,2.64,9.00,94,5200,26,32,9960\n0,102,subaru,gas,std,four,sedan,4wd,front,97.00,172.00,65.40,54.30,2385,ohcf,four,108,2bbl,3.62,2.64,9.00,82,4800,24,25,9233\n0,102,subaru,gas,turbo,four,sedan,4wd,front,97.00,172.00,65.40,54.30,2510,ohcf,four,108,mpfi,3.62,2.64,7.70,111,4800,24,29,11259\n0,89,subaru,gas,std,four,wagon,fwd,front,97.00,173.50,65.40,53.00,2290,ohcf,four,108,2bbl,3.62,2.64,9.00,82,4800,28,32,7463\n0,89,subaru,gas,std,four,wagon,fwd,front,97.00,173.50,65.40,53.00,2455,ohcf,four,108,mpfi,3.62,2.64,9.00,94,5200,25,31,10198\n0,85,subaru,gas,std,four,wagon,4wd,front,96.90,173.60,65.40,54.90,2420,ohcf,four,108,2bbl,3.62,2.64,9.00,82,4800,23,29,8013\n0,85,subaru,gas,turbo,four,wagon,4wd,front,96.90,173.60,65.40,54.90,2650,ohcf,four,108,mpfi,3.62,2.64,7.70,111,4800,23,23,11694\n1,87,toyota,gas,std,two,hatchback,fwd,front,95.70,158.70,63.60,54.50,1985,ohc,four,92,2bbl,3.05,3.03,9.00,62,4800,35,39,5348\n1,87,toyota,gas,std,two,hatchback,fwd,front,95.70,158.70,63.60,54.50,2040,ohc,four,92,2bbl,3.05,3.03,9.00,62,4800,31,38,6338\n1,74,toyota,gas,std,four,hatchback,fwd,front,95.70,158.70,63.60,54.50,2015,ohc,four,92,2bbl,3.05,3.03,9.00,62,4800,31,38,6488\n0,77,toyota,gas,std,four,wagon,fwd,front,95.70,169.70,63.60,59.10,2280,ohc,four,92,2bbl,3.05,3.03,9.00,62,4800,31,37,6918\n0,81,toyota,gas,std,four,wagon,4wd,front,95.70,169.70,63.60,59.10,2290,ohc,four,92,2bbl,3.05,3.03,9.00,62,4800,27,32,7898\n0,91,toyota,gas,std,four,wagon,4wd,front,95.70,169.70,63.60,59.10,3110,ohc,four,92,2bbl,3.05,3.03,9.00,62,4800,27,32,8778\n0,91,toyota,gas,std,four,sedan,fwd,front,95.70,166.30,64.40,53.00,2081,ohc,four,98,2bbl,3.19,3.03,9.00,70,4800,30,37,6938\n0,91,toyota,gas,std,four,hatchback,fwd,front,95.70,166.30,64.40,52.80,2109,ohc,four,98,2bbl,3.19,3.03,9.00,70,4800,30,37,7198\n0,91,toyota,diesel,std,four,sedan,fwd,front,95.70,166.30,64.40,53.00,2275,ohc,four,110,idi,3.27,3.35,22.50,56,4500,34,36,7898\n0,91,toyota,diesel,std,four,hatchback,fwd,front,95.70,166.30,64.40,52.80,2275,ohc,four,110,idi,3.27,3.35,22.50,56,4500,38,47,7788\n0,91,toyota,gas,std,four,sedan,fwd,front,95.70,166.30,64.40,53.00,2094,ohc,four,98,2bbl,3.19,3.03,9.00,70,4800,38,47,7738\n0,91,toyota,gas,std,four,hatchback,fwd,front,95.70,166.30,64.40,52.80,2122,ohc,four,98,2bbl,3.19,3.03,9.00,70,4800,28,34,8358\n0,91,toyota,gas,std,four,sedan,fwd,front,95.70,166.30,64.40,52.80,2140,ohc,four,98,2bbl,3.19,3.03,9.00,70,4800,28,34,9258\n1,168,toyota,gas,std,two,sedan,rwd,front,94.50,168.70,64.00,52.60,2169,ohc,four,98,2bbl,3.19,3.03,9.00,70,4800,29,34,8058\n1,168,toyota,gas,std,two,hatchback,rwd,front,94.50,168.70,64.00,52.60,2204,ohc,four,98,2bbl,3.19,3.03,9.00,70,4800,29,34,8238\n1,168,toyota,gas,std,two,sedan,rwd,front,94.50,168.70,64.00,52.60,2265,dohc,four,98,mpfi,3.24,3.08,9.40,112,6600,26,29,9298\n1,168,toyota,gas,std,two,hatchback,rwd,front,94.50,168.70,64.00,52.60,2300,dohc,four,98,mpfi,3.24,3.08,9.40,112,6600,26,29,9538\n2,134,toyota,gas,std,two,hardtop,rwd,front,98.40,176.20,65.60,52.00,2540,ohc,four,146,mpfi,3.62,3.50,9.30,116,4800,24,30,8449\n2,134,toyota,gas,std,two,hardtop,rwd,front,98.40,176.20,65.60,52.00,2536,ohc,four,146,mpfi,3.62,3.50,9.30,116,4800,24,30,9639\n2,134,toyota,gas,std,two,hatchback,rwd,front,98.40,176.20,65.60,52.00,2551,ohc,four,146,mpfi,3.62,3.50,9.30,116,4800,24,30,9989\n2,134,toyota,gas,std,two,hardtop,rwd,front,98.40,176.20,65.60,52.00,2679,ohc,four,146,mpfi,3.62,3.50,9.30,116,4800,24,30,11199\n2,134,toyota,gas,std,two,hatchback,rwd,front,98.40,176.20,65.60,52.00,2714,ohc,four,146,mpfi,3.62,3.50,9.30,116,4800,24,30,11549\n2,134,toyota,gas,std,two,convertible,rwd,front,98.40,176.20,65.60,53.00,2975,ohc,four,146,mpfi,3.62,3.50,9.30,116,4800,24,30,17669\n-1,65,toyota,gas,std,four,sedan,fwd,front,102.40,175.60,66.50,54.90,2326,ohc,four,122,mpfi,3.31,3.54,8.70,92,4200,29,34,8948\n-1,65,toyota,diesel,turbo,four,sedan,fwd,front,102.40,175.60,66.50,54.90,2480,ohc,four,110,idi,3.27,3.35,22.50,73,4500,30,33,10698\n-1,65,toyota,gas,std,four,hatchback,fwd,front,102.40,175.60,66.50,53.90,2414,ohc,four,122,mpfi,3.31,3.54,8.70,92,4200,27,32,9988\n-1,65,toyota,gas,std,four,sedan,fwd,front,102.40,175.60,66.50,54.90,2414,ohc,four,122,mpfi,3.31,3.54,8.70,92,4200,27,32,10898\n-1,65,toyota,gas,std,four,hatchback,fwd,front,102.40,175.60,66.50,53.90,2458,ohc,four,122,mpfi,3.31,3.54,8.70,92,4200,27,32,11248\n3,197,toyota,gas,std,two,hatchback,rwd,front,102.90,183.50,67.70,52.00,2976,dohc,six,171,mpfi,3.27,3.35,9.30,161,5200,20,24,16558\n3,197,toyota,gas,std,two,hatchback,rwd,front,102.90,183.50,67.70,52.00,3016,dohc,six,171,mpfi,3.27,3.35,9.30,161,5200,19,24,15998\n-1,90,toyota,gas,std,four,sedan,rwd,front,104.50,187.80,66.50,54.10,3131,dohc,six,171,mpfi,3.27,3.35,9.20,156,5200,20,24,15690\n-1,,toyota,gas,std,four,wagon,rwd,front,104.50,187.80,66.50,54.10,3151,dohc,six,161,mpfi,3.27,3.35,9.20,156,5200,19,24,15750\n2,122,volkswagen,diesel,std,two,sedan,fwd,front,97.30,171.70,65.50,55.70,2261,ohc,four,97,idi,3.01,3.40,23.00,52,4800,37,46,7775\n2,122,volkswagen,gas,std,two,sedan,fwd,front,97.30,171.70,65.50,55.70,2209,ohc,four,109,mpfi,3.19,3.40,9.00,85,5250,27,34,7975\n2,94,volkswagen,diesel,std,four,sedan,fwd,front,97.30,171.70,65.50,55.70,2264,ohc,four,97,idi,3.01,3.40,23.00,52,4800,37,46,7995\n2,94,volkswagen,gas,std,four,sedan,fwd,front,97.30,171.70,65.50,55.70,2212,ohc,four,109,mpfi,3.19,3.40,9.00,85,5250,27,34,8195\n2,94,volkswagen,gas,std,four,sedan,fwd,front,97.30,171.70,65.50,55.70,2275,ohc,four,109,mpfi,3.19,3.40,9.00,85,5250,27,34,8495\n2,94,volkswagen,diesel,turbo,four,sedan,fwd,front,97.30,171.70,65.50,55.70,2319,ohc,four,97,idi,3.01,3.40,23.00,68,4500,37,42,9495\n2,94,volkswagen,gas,std,four,sedan,fwd,front,97.30,171.70,65.50,55.70,2300,ohc,four,109,mpfi,3.19,3.40,10.00,100,5500,26,32,9995\n3,,volkswagen,gas,std,two,convertible,fwd,front,94.50,159.30,64.20,55.60,2254,ohc,four,109,mpfi,3.19,3.40,8.50,90,5500,24,29,11595\n3,256,volkswagen,gas,std,two,hatchback,fwd,front,94.50,165.70,64.00,51.40,2221,ohc,four,109,mpfi,3.19,3.40,8.50,90,5500,24,29,9980\n0,,volkswagen,gas,std,four,sedan,fwd,front,100.40,180.20,66.90,55.10,2661,ohc,five,136,mpfi,3.19,3.40,8.50,110,5500,19,24,13295\n0,,volkswagen,diesel,turbo,four,sedan,fwd,front,100.40,180.20,66.90,55.10,2579,ohc,four,97,idi,3.01,3.40,23.00,68,4500,33,38,13845\n0,,volkswagen,gas,std,four,wagon,fwd,front,100.40,183.10,66.90,55.10,2563,ohc,four,109,mpfi,3.19,3.40,9.00,88,5500,25,31,12290\n-2,103,volvo,gas,std,four,sedan,rwd,front,104.30,188.80,67.20,56.20,2912,ohc,four,141,mpfi,3.78,3.15,9.50,114,5400,23,28,12940\n-1,74,volvo,gas,std,four,wagon,rwd,front,104.30,188.80,67.20,57.50,3034,ohc,four,141,mpfi,3.78,3.15,9.50,114,5400,23,28,13415\n-2,103,volvo,gas,std,four,sedan,rwd,front,104.30,188.80,67.20,56.20,2935,ohc,four,141,mpfi,3.78,3.15,9.50,114,5400,24,28,15985\n-1,74,volvo,gas,std,four,wagon,rwd,front,104.30,188.80,67.20,57.50,3042,ohc,four,141,mpfi,3.78,3.15,9.50,114,5400,24,28,16515\n-2,103,volvo,gas,turbo,four,sedan,rwd,front,104.30,188.80,67.20,56.20,3045,ohc,four,130,mpfi,3.62,3.15,7.50,162,5100,17,22,18420\n-1,74,volvo,gas,turbo,four,wagon,rwd,front,104.30,188.80,67.20,57.50,3157,ohc,four,130,mpfi,3.62,3.15,7.50,162,5100,17,22,18950\n-1,95,volvo,gas,std,four,sedan,rwd,front,109.10,188.80,68.90,55.50,2952,ohc,four,141,mpfi,3.78,3.15,9.50,114,5400,23,28,16845\n-1,95,volvo,gas,turbo,four,sedan,rwd,front,109.10,188.80,68.80,55.50,3049,ohc,four,141,mpfi,3.78,3.15,8.70,160,5300,19,25,19045\n-1,95,volvo,gas,std,four,sedan,rwd,front,109.10,188.80,68.90,55.50,3012,ohcv,six,173,mpfi,3.58,2.87,8.80,134,5500,18,23,21485\n-1,95,volvo,diesel,turbo,four,sedan,rwd,front,109.10,188.80,68.90,55.50,3217,ohc,six,145,idi,3.01,3.40,23.00,106,4800,26,27,22470\n-1,95,volvo,gas,turbo,four,sedan,rwd,front,109.10,188.80,68.90,55.50,3062,ohc,four,141,mpfi,3.78,3.15,9.50,114,5400,19,25,22625", "Real estate": "transaction-date,house-age,distance-to-MRT,stores,latitude,longitude,Y house price of unit area\n2012.9166667,32,84.878820000000005,10,24.982980000000001,121.54024,37.9\n2012.9166667,19.5,306.59469999999999,9,24.980340000000002,121.53951000000001,42.2\n2013.5833333,13.3,561.98450000000003,5,24.987459999999999,121.54391,47.3\n2013.5,13.3,561.98450000000003,5,24.987459999999999,121.54391,54.8\n2012.8333333,5,390.5684,5,24.979369999999999,121.54245,43.1\n2012.6666667,7.1,2175.0300000000002,3,24.963049999999999,121.51254,32.1\n2012.6666667,34.5,623.47310000000004,7,24.979330000000001,121.53642000000001,40.299999999999997\n2013.4166667,20.3,287.60250000000002,6,24.980419999999999,121.54228000000001,46.7\n2013.5,31.7,5512.0379999999996,1,24.950949999999999,121.48457999999999,18.8\n2013.4166667,17.899999999999999,1783.18,3,24.967310000000001,121.51486,22.1\n2013.0833333,34.799999999999997,405.21339999999998,1,24.973490000000002,121.53372,41.4\n2013.3333333,6.3,90.456059999999994,9,24.974329999999998,121.5431,58.1\n2012.9166667,13,492.23129999999998,5,24.965150000000001,121.53737,39.299999999999997\n2012.6666667,20.399999999999999,2469.645,4,24.961079999999999,121.51045999999999,23.8\n2013.5,13.2,1164.838,4,24.99156,121.53406,34.299999999999997\n2013.5833333,35.700000000000003,579.20830000000001,2,24.982399999999998,121.54619,50.5\n2013.25,0,292.99779999999998,6,24.977440000000001,121.54458,70.099999999999994\n2012.75,17.7,350.85149999999999,1,24.975439999999999,121.53119,37.4\n2013.4166667,16.899999999999999,368.13630000000001,8,24.967500000000001,121.54451,42.3\n2012.6666667,1.5,23.382840000000002,7,24.96772,121.54102,47.7\n2013.4166667,4.5,2275.877,3,24.963139999999999,121.51151,29.3\n2013.4166667,10.5,279.17259999999999,7,24.975280000000001,121.54541,51.6\n2012.9166667,14.7,1360.1389999999999,1,24.95204,121.54841999999999,24.6\n2013.0833333,10.1,279.17259999999999,7,24.975280000000001,121.54541,47.9\n2013,39.6,480.6977,4,24.97353,121.53885,38.799999999999997\n2013.0833333,29.3,1487.8679999999999,2,24.97542,121.51725999999999,27\n2012.6666667,3.1,383.86239999999998,5,24.98085,121.54391,56.2\n2013.25,10.4,276.44900000000001,5,24.955929999999999,121.53913,33.6\n2013.5,19.2,557.47799999999995,4,24.97419,121.53797,47\n2013.0833333,7.1,451.24380000000002,5,24.975629999999999,121.54694000000001,57.1\n2013.5,25.9,4519.6899999999996,0,24.948260000000001,121.49587,22.1\n2012.75,29.6,769.40340000000003,7,24.982810000000001,121.53408,25\n2012.75,37.9,488.5727,1,24.973490000000002,121.53451,34.200000000000003\n2013.25,16.5,323.65499999999997,6,24.97841,121.54281,49.3\n2012.75,15.4,205.36699999999999,7,24.984190000000002,121.54243,55.1\n2013.5,13.9,4079.4180000000001,0,25.014589999999998,121.51815999999999,27.3\n2012.9166667,14.7,1935.009,2,24.96386,121.51458,22.9\n2013.1666667,12,1360.1389999999999,1,24.95204,121.54841999999999,25.3\n2012.6666667,3.1,577.9615,6,24.972010000000001,121.54722,47.7\n2013.1666667,16.2,289.32479999999998,5,24.982030000000002,121.54348,46.2\n2013,13.6,4082.0149999999999,0,24.941549999999999,121.50381,15.9\n2013.5,16.8,4066.587,0,24.942969999999999,121.50342000000001,18.2\n2013.4166667,36.1,519.46169999999995,5,24.963049999999999,121.53758000000001,34.700000000000003\n2012.75,34.4,512.78710000000001,6,24.987480000000001,121.54301,34.1\n2013.5833333,2.7,533.47619999999995,4,24.974450000000001,121.54765,53.9\n2013.0833333,36.6,488.8193,8,24.97015,121.54494,38.299999999999997\n2013.4166667,21.7,463.96230000000003,9,24.970300000000002,121.54458,42\n2013.5833333,35.9,640.73910000000001,3,24.975629999999999,121.53715,61.5\n2013.4166667,24.2,4605.7489999999998,0,24.946840000000002,121.49578,13.4\n2012.6666667,29.4,4510.3590000000004,1,24.949249999999999,121.49542,13.2\n2013.4166667,21.7,512.54870000000005,4,24.974,121.53842,44.2\n2013.0833333,31.3,1758.4059999999999,1,24.95402,121.55282,20.7\n2013.5833333,32.1,1438.579,3,24.97419,121.5175,27\n2013.0833333,13.3,492.23129999999998,5,24.965150000000001,121.53737,38.9\n2013.0833333,16.100000000000001,289.32479999999998,5,24.982030000000002,121.54348,51.7\n2012.8333333,31.7,1160.6320000000001,0,24.949680000000001,121.53009,13.7\n2013.4166667,33.6,371.24950000000001,8,24.972539999999999,121.54058999999999,41.9\n2012.9166667,3.5,56.474249999999998,7,24.957439999999998,121.53711,53.5\n2013.5,30.3,4510.3590000000004,1,24.949249999999999,121.49542,22.6\n2013.0833333,13.3,336.0532,5,24.95776,121.53438,42.4\n2013.4166667,11,1931.2070000000001,2,24.963650000000001,121.51470999999999,21.3\n2013.5,5.3,259.66070000000002,6,24.975850000000001,121.54516,63.2\n2012.9166667,17.2,2175.877,3,24.96303,121.51254,27.7\n2013.5833333,2.6,533.47619999999995,4,24.974450000000001,121.54765,55\n2013.3333333,17.5,995.75540000000001,0,24.963049999999999,121.54915,25.3\n2013.4166667,40.1,123.74290000000001,8,24.97635,121.54329,44.3\n2013,1,193.58449999999999,6,24.965710000000001,121.54089,50.7\n2013.5,8.5,104.81010000000001,5,24.966740000000001,121.54067000000001,56.8\n2013.4166667,30.4,464.22300000000001,6,24.97964,121.53805,36.200000000000003\n2012.8333333,12.5,561.98450000000003,5,24.987459999999999,121.54391,42\n2013.5833333,6.6,90.456059999999994,9,24.974329999999998,121.5431,59\n2013.0833333,35.5,640.73910000000001,3,24.975629999999999,121.53715,40.799999999999997\n2013.5833333,32.5,424.54419999999999,8,24.97587,121.53913,36.299999999999997\n2013.1666667,13.8,4082.0149999999999,0,24.941549999999999,121.50381,20\n2012.9166667,6.8,379.5575,10,24.983429999999998,121.53762,54.4\n2013.5,12.3,1360.1389999999999,1,24.95204,121.54841999999999,29.5\n2013.5833333,35.9,616.40039999999999,3,24.977229999999999,121.53767000000001,36.799999999999997\n2012.8333333,20.5,2185.1280000000002,3,24.96322,121.51237,25.6\n2012.9166667,38.200000000000003,552.43709999999999,2,24.97598,121.53381,29.8\n2013,18,1414.837,1,24.951820000000001,121.54886999999999,26.5\n2013.5,11.8,533.47619999999995,4,24.974450000000001,121.54765,40.299999999999997\n2013,30.8,377.79559999999998,6,24.964269999999999,121.53964000000001,36.799999999999997\n2013.0833333,13.2,150.93469999999999,7,24.96725,121.54252,48.1\n2012.9166667,25.3,2707.3919999999998,3,24.960560000000001,121.50830999999999,17.7\n2013.0833333,15.1,383.28050000000002,7,24.96735,121.54464,43.7\n2012.75,0,338.96789999999999,9,24.968530000000001,121.54413,50.8\n2012.8333333,1.8,1455.798,1,24.9512,121.54900000000001,27\n2013.5833333,16.899999999999999,4066.587,0,24.942969999999999,121.50342000000001,18.3\n2012.9166667,8.9,1406.43,0,24.98573,121.52758,48\n2013.5,23,3947.9450000000002,0,24.94783,121.50243,25.3\n2012.8333333,0,274.01440000000002,1,24.974799999999998,121.53059,45.4\n2013.25,9.1,1402.0160000000001,0,24.985690000000002,121.52760000000001,43.2\n2012.9166667,20.6,2469.645,4,24.961079999999999,121.51045999999999,21.8\n2012.9166667,31.9,1146.329,0,24.949200000000001,121.53076,16.100000000000001\n2012.9166667,40.9,167.59889999999999,5,24.9663,121.54026,41\n2012.9166667,8,104.81010000000001,5,24.966740000000001,121.54067000000001,51.8\n2013.4166667,6.4,90.456059999999994,9,24.974329999999998,121.5431,59.5\n2013.0833333,28.4,617.44240000000002,3,24.977460000000001,121.53299,34.6\n2013.4166667,16.399999999999999,289.32479999999998,5,24.982030000000002,121.54348,51\n2013.4166667,6.4,90.456059999999994,9,24.974329999999998,121.5431,62.2\n2013.5,17.5,964.74959999999999,4,24.988720000000001,121.53411,38.200000000000003\n2012.8333333,12.7,170.12889999999999,1,24.973710000000001,121.52983999999999,32.9\n2013.0833333,1.1000000000000001,193.58449999999999,6,24.965710000000001,121.54089,54.4\n2012.75,0,208.3905,6,24.95618,121.53843999999999,45.7\n2012.6666667,32.700000000000003,392.44589999999999,6,24.963979999999999,121.5425,30.5\n2012.8333333,0,292.99779999999998,6,24.977440000000001,121.54458,71\n2013.0833333,17.2,189.5181,8,24.977070000000001,121.54308,47.1\n2013.3333333,12.2,1360.1389999999999,1,24.95204,121.54841999999999,26.6\n2013.4166667,31.4,592.50059999999996,2,24.9726,121.53561000000001,34.1\n2013.5833333,4,2147.3760000000002,3,24.962990000000001,121.51284,28.4\n2013.0833333,8.1,104.81010000000001,5,24.966740000000001,121.54067000000001,51.6\n2013.5833333,33.299999999999997,196.6172,7,24.97701,121.54224000000001,39.4\n2013.4166667,9.9,2102.4270000000001,3,24.960439999999998,121.51461999999999,23.1\n2013.3333333,14.8,393.26060000000001,6,24.96172,121.53812000000001,7.6\n2012.6666667,30.6,143.8383,8,24.981549999999999,121.54142,53.3\n2013.0833333,20.6,737.91610000000003,2,24.980920000000001,121.54738999999999,46.4\n2013,30.9,6396.2830000000004,1,24.943750000000001,121.47883,12.2\n2013,13.6,4197.3490000000002,0,24.938849999999999,121.50382999999999,13\n2013.5,25.3,1583.722,3,24.96622,121.51709,30.6\n2013.5,16.600000000000001,289.32479999999998,5,24.982030000000002,121.54348,59.6\n2013.1666667,13.3,492.23129999999998,5,24.965150000000001,121.53737,31.3\n2013.5,13.6,492.23129999999998,5,24.965150000000001,121.53737,48\n2013.25,31.5,414.94760000000002,4,24.98199,121.54464,32.5\n2013.4166667,0,185.42959999999999,0,24.9711,121.5317,45.5\n2012.9166667,9.9,279.17259999999999,7,24.975280000000001,121.54541,57.4\n2013.1666667,1.1000000000000001,193.58449999999999,6,24.965710000000001,121.54089,48.6\n2013.0833333,38.6,804.68970000000002,4,24.978380000000001,121.53476999999999,62.9\n2013.25,3.8,383.86239999999998,5,24.98085,121.54391,55\n2013.0833333,41.3,124.99120000000001,6,24.966740000000001,121.54039,60.7\n2013.4166667,38.5,216.8329,7,24.98086,121.54161999999999,41\n2013.25,29.6,535.52700000000004,8,24.980920000000001,121.53653,37.5\n2013.5,4,2147.3760000000002,3,24.962990000000001,121.51284,30.7\n2013.1666667,26.6,482.75810000000001,5,24.974329999999998,121.53863,37.5\n2012.8333333,18,373.39370000000002,8,24.986599999999999,121.54082,39.5\n2012.6666667,33.4,186.96860000000001,6,24.96604,121.54210999999999,42.2\n2012.9166667,18.899999999999999,1009.235,0,24.963570000000001,121.54951,20.8\n2012.75,11.4,390.5684,5,24.979369999999999,121.54245,46.8\n2013.5,13.6,319.07080000000002,6,24.964950000000002,121.54277,47.4\n2013.1666667,10,942.46640000000002,0,24.978429999999999,121.52406000000001,43.5\n2012.6666667,12.9,492.23129999999998,5,24.965150000000001,121.53737,42.5\n2013.25,16.2,289.32479999999998,5,24.982030000000002,121.54348,51.4\n2013.3333333,5.0999999999999996,1559.827,3,24.97213,121.51627000000001,28.9\n2013.4166667,19.8,640.60709999999995,5,24.97017,121.54647,37.5\n2013.5,13.6,492.23129999999998,5,24.965150000000001,121.53737,40.1\n2013.0833333,11.9,1360.1389999999999,1,24.95204,121.54841999999999,28.4\n2012.9166667,2.1,451.24380000000002,5,24.975629999999999,121.54694000000001,45.5\n2012.75,0,185.42959999999999,0,24.9711,121.5317,52.2\n2012.75,3.2,489.88209999999998,8,24.97017,121.54494,43.2\n2013.5,16.399999999999999,3780.59,0,24.932929999999999,121.51203,45.1\n2012.6666667,34.9,179.4538,8,24.973490000000002,121.54245,39.700000000000003\n2013.25,35.799999999999997,170.7311,7,24.967189999999999,121.54268999999999,48.5\n2013.5,4.9000000000000004,387.77210000000002,9,24.981179999999998,121.53788,44.7\n2013.3333333,12,1360.1389999999999,1,24.95204,121.54841999999999,28.9\n2013.25,6.5,376.17090000000002,6,24.954180000000001,121.53713,40.9\n2013.5,16.899999999999999,4066.587,0,24.942969999999999,121.50342000000001,20.7\n2013.1666667,13.8,4082.0149999999999,0,24.941549999999999,121.50381,15.6\n2013.5833333,30.7,1264.73,0,24.948830000000001,121.52954,18.3\n2013.25,16.100000000000001,815.93140000000005,4,24.978860000000001,121.53464,35.6\n2013,11.6,390.5684,5,24.979369999999999,121.54245,39.4\n2012.6666667,15.5,815.93140000000005,4,24.978860000000001,121.53464,37.4\n2012.9166667,3.5,49.661050000000003,8,24.958359999999999,121.53756,57.8\n2013.4166667,19.2,616.40039999999999,3,24.977229999999999,121.53767000000001,39.6\n2012.75,16,4066.587,0,24.942969999999999,121.50342000000001,11.6\n2013.5,8.5,104.81010000000001,5,24.966740000000001,121.54067000000001,55.5\n2012.8333333,0,185.42959999999999,0,24.9711,121.5317,55.2\n2012.9166667,13.7,1236.5640000000001,1,24.976939999999999,121.55391,30.6\n2013.4166667,0,292.99779999999998,6,24.977440000000001,121.54458,73.599999999999994\n2013.4166667,28.2,330.08539999999999,8,24.974080000000001,121.54011,43.4\n2013.0833333,27.6,515.11220000000003,5,24.962990000000001,121.5432,37.4\n2013.4166667,8.4,1962.6279999999999,1,24.95468,121.55481,23.5\n2013.3333333,24,4527.6869999999999,0,24.947410000000001,121.49628,14.4\n2013.0833333,3.6,383.86239999999998,5,24.98085,121.54391,58.8\n2013.5833333,6.6,90.456059999999994,9,24.974329999999998,121.5431,58.1\n2013.0833333,41.3,401.88069999999999,4,24.983260000000001,121.5446,35.1\n2013.4166667,4.3,432.0385,7,24.980499999999999,121.53778,45.2\n2013.0833333,30.2,472.17450000000002,3,24.970050000000001,121.53758000000001,36.5\n2012.8333333,13.9,4573.7790000000005,0,24.94867,121.49507,19.2\n2013.0833333,33,181.07660000000001,9,24.976970000000001,121.54262,42\n2013.5,13.1,1144.4359999999999,4,24.991759999999999,121.53456,36.700000000000003\n2013.0833333,14,438.85129999999998,1,24.974930000000001,121.5273,42.6\n2012.6666667,26.9,4449.2700000000004,0,24.948979999999999,121.49621,15.5\n2013.1666667,11.6,201.8939,8,24.98489,121.54121000000001,55.9\n2013.5,13.5,2147.3760000000002,3,24.962990000000001,121.51284,23.6\n2013.5,17,4082.0149999999999,0,24.941549999999999,121.50381,18.8\n2012.75,14.1,2615.4650000000001,0,24.95495,121.56174,21.8\n2012.75,31.4,1447.2860000000001,3,24.972850000000001,121.51730000000001,21.5\n2013.1666667,20.9,2185.1280000000002,3,24.96322,121.51237,25.7\n2013,8.9,3078.1759999999999,0,24.954640000000001,121.56627,22\n2012.9166667,34.799999999999997,190.03919999999999,8,24.977070000000001,121.54312,44.3\n2012.9166667,16.3,4066.587,0,24.942969999999999,121.50342000000001,20.5\n2013.5,35.299999999999997,616.57349999999997,8,24.97945,121.53642000000001,42.3\n2013.1666667,13.2,750.07039999999995,2,24.973710000000001,121.54951,37.799999999999997\n2013.1666667,43.8,57.589449999999999,7,24.967500000000001,121.54069,42.7\n2013.4166667,9.6999999999999993,421.47899999999998,5,24.98246,121.54477,49.3\n2013.5,15.2,3771.895,0,24.933630000000001,121.51158,29.3\n2013.3333333,15.2,461.10160000000002,5,24.954249999999998,121.5399,34.6\n2013,22.8,707.9067,2,24.981000000000002,121.54713,36.6\n2013.25,34.4,126.7286,8,24.968810000000001,121.54089,48.2\n2013.0833333,34,157.6052,7,24.966280000000001,121.54196,39.1\n2013.4166667,18.2,451.64190000000002,8,24.969449999999998,121.5449,31.6\n2013.4166667,17.399999999999999,995.75540000000001,0,24.963049999999999,121.54915,25.5\n2013.4166667,13.1,561.98450000000003,5,24.987459999999999,121.54391,45.9\n2012.9166667,38.299999999999997,642.69849999999997,3,24.97559,121.53713,31.5\n2012.6666667,15.6,289.32479999999998,5,24.982030000000002,121.54348,46.1\n2013,18,1414.837,1,24.951820000000001,121.54886999999999,26.6\n2013.0833333,12.8,1449.722,3,24.97289,121.51728,21.4\n2013.25,22.2,379.5575,10,24.983429999999998,121.53762,44\n2013.0833333,38.5,665.06359999999995,3,24.97503,121.53691999999999,34.200000000000003\n2012.75,11.5,1360.1389999999999,1,24.95204,121.54841999999999,26.2\n2012.8333333,34.799999999999997,175.6294,8,24.973469999999999,121.54271,40.9\n2013.5,5.2,390.5684,5,24.979369999999999,121.54245,52.2\n2013.0833333,0,274.01440000000002,1,24.974799999999998,121.53059,43.5\n2013.3333333,17.600000000000001,1805.665,2,24.986719999999998,121.52091,31.1\n2013.0833333,6.2,90.456059999999994,9,24.974329999999998,121.5431,58\n2013.5833333,18.100000000000001,1783.18,3,24.967310000000001,121.51486,20.9\n2013.3333333,19.2,383.71289999999999,8,24.972000000000001,121.54477,48.1\n2013.25,37.799999999999997,590.92920000000004,1,24.971530000000001,121.53559,39.700000000000003\n2012.9166667,28,372.62419999999997,6,24.978380000000001,121.54119,40.799999999999997\n2013.4166667,13.6,492.23129999999998,5,24.965150000000001,121.53737,43.8\n2012.75,29.3,529.77710000000002,8,24.981020000000001,121.53655000000001,40.200000000000003\n2013.3333333,37.200000000000003,186.51009999999999,9,24.977029999999999,121.54264999999999,78.3\n2013.3333333,9,1402.0160000000001,0,24.985690000000002,121.52760000000001,38.5\n2013.5833333,30.6,431.1114,10,24.98123,121.53743,48.5\n2013.25,9.1,1402.0160000000001,0,24.985690000000002,121.52760000000001,42.3\n2013.3333333,34.5,324.94189999999998,6,24.97814,121.54170000000001,46\n2013.25,1.1000000000000001,193.58449999999999,6,24.965710000000001,121.54089,49\n2013,16.5,4082.0149999999999,0,24.941549999999999,121.50381,12.8\n2012.9166667,32.4,265.0609,8,24.980589999999999,121.53986,40.200000000000003\n2013.4166667,11.9,3171.3290000000002,0,25.001149999999999,121.51776,46.6\n2013.5833333,31,1156.412,0,24.948899999999998,121.53095,19\n2013.5,4,2147.3760000000002,3,24.962990000000001,121.51284,33.4\n2012.8333333,16.2,4074.7359999999999,0,24.942350000000001,121.50357,14.7\n2012.9166667,27.1,4412.7650000000003,1,24.950320000000001,121.49587,17.399999999999999\n2013.3333333,39.700000000000003,333.36790000000002,9,24.980160000000001,121.53932,32.4\n2013.25,8,2216.6120000000001,4,24.960070000000002,121.51361,23.9\n2012.75,12.9,250.631,7,24.966059999999999,121.54297,39.299999999999997\n2013.1666667,3.6,373.83890000000002,10,24.983219999999999,121.53765,61.9\n2013.1666667,13,732.8528,0,24.976680000000002,121.52518000000001,39\n2013.0833333,12.8,732.8528,0,24.976680000000002,121.52518000000001,40.6\n2013.5,18.100000000000001,837.72329999999999,0,24.963339999999999,121.54767,29.7\n2013.0833333,11,1712.6320000000001,2,24.964120000000001,121.5167,28.8\n2013.5,13.7,250.631,7,24.966059999999999,121.54297,41.4\n2012.8333333,2,2077.39,3,24.963570000000001,121.51329,33.4\n2013.4166667,32.799999999999997,204.1705,8,24.98236,121.53923,48.2\n2013.0833333,4.8,1559.827,3,24.97213,121.51627000000001,21.7\n2013.4166667,7.5,639.61980000000005,5,24.972580000000001,121.54814,40.799999999999997\n2013.4166667,16.399999999999999,389.82190000000003,6,24.964120000000001,121.54273000000001,40.6\n2013.3333333,21.7,1055.067,0,24.962109999999999,121.54928,23.1\n2013,19,1009.235,0,24.963570000000001,121.54951,22.3\n2012.8333333,18,6306.1530000000002,1,24.957429999999999,121.47516,15\n2013.1666667,39.200000000000003,424.71319999999997,7,24.97429,121.53917,30\n2012.9166667,31.7,1159.454,0,24.9496,121.53018,13.8\n2012.8333333,5.9,90.456059999999994,9,24.974329999999998,121.5431,52.7\n2012.6666667,30.4,1735.595,2,24.964639999999999,121.51622999999999,25.9\n2012.6666667,1.1000000000000001,329.97469999999998,5,24.98254,121.54395,51.8\n2013.4166667,31.5,5512.0379999999996,1,24.950949999999999,121.48457999999999,17.399999999999999\n2012.6666667,14.6,339.22890000000001,1,24.975190000000001,121.53151,26.5\n2013.25,17.3,444.13339999999999,1,24.975010000000001,121.5273,43.9\n2013.4166667,0,292.99779999999998,6,24.977440000000001,121.54458,63.3\n2013.0833333,17.7,837.72329999999999,0,24.963339999999999,121.54767,28.8\n2013.25,17,1485.097,4,24.97073,121.517,30.7\n2013.1666667,16.2,2288.011,3,24.958850000000002,121.51358999999999,24.4\n2012.9166667,15.9,289.32479999999998,5,24.982030000000002,121.54348,53\n2013.4166667,3.9,2147.3760000000002,3,24.962990000000001,121.51284,31.7\n2013.1666667,32.6,493.65699999999998,7,24.96968,121.54522,40.6\n2012.8333333,15.7,815.93140000000005,4,24.978860000000001,121.53464,38.1\n2013.25,17.8,1783.18,3,24.967310000000001,121.51486,23.7\n2012.8333333,34.700000000000003,482.75810000000001,5,24.974329999999998,121.53863,41.1\n2013.4166667,17.2,390.5684,5,24.979369999999999,121.54245,40.1\n2013,17.600000000000001,837.72329999999999,0,24.963339999999999,121.54767,23\n2013.3333333,10.8,252.5822,1,24.974599999999999,121.53046000000001,117.5\n2012.9166667,17.7,451.64190000000002,8,24.969449999999998,121.5449,26.5\n2012.75,13,492.23129999999998,5,24.965150000000001,121.53737,40.5\n2013.4166667,13.2,170.12889999999999,1,24.973710000000001,121.52983999999999,29.3\n2013.1666667,27.5,394.01729999999998,7,24.973050000000001,121.53994,41\n2012.6666667,1.5,23.382840000000002,7,24.96772,121.54102,49.7\n2013,19.100000000000001,461.10160000000002,5,24.954249999999998,121.5399,34\n2013.4166667,21.2,2185.1280000000002,3,24.96322,121.51237,27.7\n2012.75,0,208.3905,6,24.95618,121.53843999999999,44\n2013.4166667,2.6,1554.25,3,24.97026,121.51642,31.1\n2013.25,2.2999999999999998,184.33019999999999,6,24.965810000000001,121.54086,45.4\n2013.3333333,4.7,387.77210000000002,9,24.981179999999998,121.53788,44.8\n2012.9166667,2,1455.798,1,24.9512,121.54900000000001,25.6\n2013.4166667,33.5,1978.671,2,24.986740000000001,121.51844,23.5\n2012.9166667,15,383.28050000000002,7,24.96735,121.54464,34.4\n2013.1666667,30.1,718.29369999999994,3,24.975090000000002,121.53644,55.3\n2012.9166667,5.9,90.456059999999994,9,24.974329999999998,121.5431,56.3\n2013,19.2,461.10160000000002,5,24.954249999999998,121.5399,32.9\n2013.5833333,16.600000000000001,323.69119999999998,6,24.97841,121.5428,51\n2013.3333333,13.9,289.32479999999998,5,24.982030000000002,121.54348,44.5\n2013.0833333,37.700000000000003,490.34460000000001,0,24.972169999999998,121.53471,37\n2012.8333333,3.4,56.474249999999998,7,24.957439999999998,121.53711,54.4\n2013.0833333,17.5,395.67469999999997,5,24.95674,121.53400000000001,24.5\n2012.6666667,12.6,383.28050000000002,7,24.96735,121.54464,42.5\n2013.5,26.4,335.52730000000003,6,24.979600000000001,121.5414,38.1\n2013.1666667,18.2,2179.59,3,24.962990000000001,121.51251999999999,21.8\n2012.75,12.5,1144.4359999999999,4,24.991759999999999,121.53456,34.1\n2012.8333333,34.9,567.03489999999999,4,24.970030000000001,121.5458,28.5\n2013.3333333,16.7,4082.0149999999999,0,24.941549999999999,121.50381,16.7\n2013.1666667,33.200000000000003,121.72620000000001,10,24.981780000000001,121.54058999999999,46.1\n2013.0833333,2.5,156.24420000000001,4,24.96696,121.53992,36.9\n2012.75,38,461.78480000000002,0,24.972290000000001,121.53445000000001,35.700000000000003\n2013.5,16.5,2288.011,3,24.958850000000002,121.51358999999999,23.2\n2013.5,38.299999999999997,439.71050000000002,0,24.971609999999998,121.53422999999999,38.4\n2013.4166667,20,1626.0830000000001,3,24.96622,121.51667999999999,29.4\n2013.0833333,16.2,289.32479999999998,5,24.982030000000002,121.54348,55\n2013.5,14.4,169.9803,1,24.973690000000001,121.52979000000001,50.2\n2012.8333333,10.3,3079.89,0,24.954599999999999,121.56627,24.7\n2013.4166667,16.399999999999999,289.32479999999998,5,24.982030000000002,121.54348,53\n2013.25,30.3,1264.73,0,24.948830000000001,121.52954,19.100000000000001\n2013.5833333,16.399999999999999,1643.499,2,24.953939999999999,121.55174,24.7\n2013.1666667,21.3,537.7971,4,24.974250000000001,121.53814,42.2\n2013.5833333,35.4,318.5292,9,24.97071,121.54069,78\n2013.3333333,8.3000000000000007,104.81010000000001,5,24.966740000000001,121.54067000000001,42.8\n2013.25,3.7,577.9615,6,24.972010000000001,121.54722,41.6\n2013.0833333,15.6,1756.4110000000001,2,24.9832,121.51812,27.3\n2013.25,13.3,250.631,7,24.966059999999999,121.54297,42\n2012.75,15.6,752.76689999999996,2,24.97795,121.53451,37.5\n2013.3333333,7.1,379.5575,10,24.983429999999998,121.53762,49.8\n2013.25,34.6,272.67829999999998,5,24.95562,121.53872,26.9\n2012.75,13.5,4197.3490000000002,0,24.938849999999999,121.50382999999999,18.600000000000001\n2012.9166667,16.899999999999999,964.74959999999999,4,24.988720000000001,121.53411,37.700000000000003\n2013,12.9,187.48230000000001,1,24.973880000000001,121.52981,33.1\n2013.4166667,28.6,197.13380000000001,6,24.976310000000002,121.54436,42.5\n2012.6666667,12.4,1712.6320000000001,2,24.964120000000001,121.5167,31.3\n2013.0833333,36.6,488.8193,8,24.97015,121.54494,38.1\n2013.5,4.0999999999999996,56.474249999999998,7,24.957439999999998,121.53711,62.1\n2013.4166667,3.5,757.33770000000004,3,24.975380000000001,121.54971,36.700000000000003\n2012.8333333,15.9,1497.713,3,24.970030000000001,121.51696,23.6\n2013,13.6,4197.3490000000002,0,24.938849999999999,121.50382999999999,19.2\n2013.0833333,32,1156.777,0,24.949349999999999,121.53046000000001,12.8\n2013.3333333,25.6,4519.6899999999996,0,24.948260000000001,121.49587,15.6\n2013.1666667,39.799999999999997,617.71339999999998,2,24.975770000000001,121.53475,39.6\n2012.75,7.8,104.81010000000001,5,24.966740000000001,121.54067000000001,38.4\n2012.9166667,30,1013.341,5,24.99006,121.5346,22.8\n2013.5833333,27.3,337.60160000000002,6,24.964310000000001,121.54062999999999,36.5\n2012.8333333,5.0999999999999996,1867.2329999999999,2,24.984069999999999,121.51748000000001,35.6\n2012.8333333,31.3,600.86040000000003,5,24.968710000000002,121.54651,30.9\n2012.9166667,31.5,258.18599999999998,9,24.968669999999999,121.54331000000001,36.299999999999997\n2013.3333333,1.7,329.97469999999998,5,24.98254,121.54395,50.4\n2013.3333333,33.6,270.8895,0,24.972809999999999,121.53265,42.9\n2013,13,750.07039999999995,2,24.973710000000001,121.54951,37\n2012.6666667,5.7,90.456059999999994,9,24.974329999999998,121.5431,53.5\n2013,33.5,563.28539999999998,8,24.982230000000001,121.53597000000001,46.6\n2013.5,34.6,3085.17,0,24.998000000000001,121.5155,41.2\n2012.6666667,0,185.42959999999999,0,24.9711,121.5317,37.9\n2013.4166667,13.2,1712.6320000000001,2,24.964120000000001,121.5167,30.8\n2013.5833333,17.399999999999999,6488.0209999999997,1,24.957190000000001,121.47353,11.2\n2012.8333333,4.5999999999999996,259.66070000000002,6,24.975850000000001,121.54516,53.7\n2012.75,7.8,104.81010000000001,5,24.966740000000001,121.54067000000001,47\n2013,13.2,492.23129999999998,5,24.965150000000001,121.53737,42.3\n2012.8333333,4,2180.2449999999999,3,24.963239999999999,121.51241,28.6\n2012.8333333,18.399999999999999,2674.9609999999998,3,24.96143,121.50827,25.7\n2013.5,4.0999999999999996,2147.3760000000002,3,24.962990000000001,121.51284,31.3\n2013.4166667,12.2,1360.1389999999999,1,24.95204,121.54841999999999,30.1\n2013.25,3.8,383.86239999999998,5,24.98085,121.54391,60.7\n2012.8333333,10.3,211.44730000000001,1,24.974170000000001,121.52999,45.3\n2013.4166667,0,338.96789999999999,9,24.968530000000001,121.54413,44.9\n2013.1666667,1.1000000000000001,193.58449999999999,6,24.965710000000001,121.54089,45.1\n2013.5,5.6,2408.9929999999999,0,24.95505,121.55964,24.7\n2012.6666667,32.9,87.302220000000005,10,24.983000000000001,121.54022000000001,47.1\n2013.0833333,41.4,281.20499999999998,8,24.97345,121.54093,63.3\n2013.4166667,17.100000000000001,967.4,4,24.988720000000001,121.53408,40\n2013.5,32.299999999999997,109.9455,10,24.981819999999999,121.54086,48\n2013.4166667,35.299999999999997,614.13940000000002,7,24.979130000000001,121.53666,33.1\n2012.9166667,17.3,2261.4319999999998,4,24.961819999999999,121.51222,29.5\n2012.75,14.2,1801.5440000000001,1,24.951530000000002,121.55253999999999,24.8\n2012.8333333,15,1828.319,2,24.964639999999999,121.51531,20.9\n2013.4166667,18.2,350.85149999999999,1,24.975439999999999,121.53119,43.1\n2012.6666667,20.2,2185.1280000000002,3,24.96322,121.51237,22.8\n2012.75,15.9,289.32479999999998,5,24.982030000000002,121.54348,42.1\n2013.5,4.0999999999999996,312.8963,5,24.955909999999999,121.53955999999999,51.7\n2013,33.9,157.6052,7,24.966280000000001,121.54196,41.5\n2013.0833333,0,274.01440000000002,1,24.974799999999998,121.53059,52.2\n2013.25,5.4,390.5684,5,24.979369999999999,121.54245,49.5\n2013.25,21.7,1157.9880000000001,0,24.961649999999999,121.55011,23.8\n2013.4166667,14.7,1717.193,2,24.964469999999999,121.51649,30.5\n2013.3333333,3.9,49.661050000000003,8,24.958359999999999,121.53756,56.8\n2013.3333333,37.299999999999997,587.8877,8,24.970770000000002,121.54634,37.4\n2013.3333333,0,292.99779999999998,6,24.977440000000001,121.54458,69.7\n2013.3333333,14.1,289.32479999999998,5,24.982030000000002,121.54348,53.3\n2013.4166667,8,132.54689999999999,9,24.982980000000001,121.53981,47.3\n2013,16.3,3529.5639999999999,0,24.93207,121.51597,29.3\n2012.6666667,29.1,506.11439999999999,4,24.978449999999999,121.53888999999999,40.299999999999997\n2012.75,16.100000000000001,4066.587,0,24.942969999999999,121.50342000000001,12.9\n2013,18.3,82.886430000000004,10,24.983000000000001,121.54026,46.6\n2012.8333333,0,185.42959999999999,0,24.9711,121.5317,55.3\n2013.25,16.2,2103.5549999999998,3,24.960419999999999,121.51461999999999,25.6\n2013.5,10.4,2251.9380000000001,4,24.959569999999999,121.51353,27.3\n2013.25,40.9,122.36190000000001,8,24.967559999999999,121.5423,67.7\n2013.5,32.799999999999997,377.83019999999999,9,24.971509999999999,121.54349999999999,38.6\n2013.5833333,6.2,1939.749,1,24.951550000000001,121.55387,31.3\n2013.0833333,42.7,443.80200000000002,6,24.97927,121.53874,35.299999999999997\n2013,16.899999999999999,967.4,4,24.988720000000001,121.53408,40.299999999999997\n2013.5,32.6,4136.2709999999997,1,24.955439999999999,121.49630000000001,24.7\n2012.9166667,21.2,512.54870000000005,4,24.974,121.53842,42.5\n2012.6666667,37.1,918.63570000000004,1,24.971979999999999,121.55063,31.9\n2013.4166667,13.1,1164.838,4,24.99156,121.53406,32.200000000000003\n2013.4166667,14.7,1717.193,2,24.964469999999999,121.51649,23\n2012.9166667,12.7,170.12889999999999,1,24.973710000000001,121.52983999999999,37.299999999999997\n2013.25,26.8,482.75810000000001,5,24.974329999999998,121.53863,35.5\n2013.0833333,7.6,2175.0300000000002,3,24.963049999999999,121.51254,27.7\n2012.8333333,12.7,187.48230000000001,1,24.973880000000001,121.52981,28.5\n2012.6666667,30.9,161.94200000000001,9,24.983529999999998,121.53966,39.700000000000003\n2013.3333333,16.399999999999999,289.32479999999998,5,24.982030000000002,121.54348,41.2\n2012.6666667,23,130.99449999999999,6,24.956630000000001,121.53765,37.200000000000003\n2013.1666667,1.9,372.1386,7,24.972930000000002,121.54026,40.5\n2013,5.2,2408.9929999999999,0,24.95505,121.55964,22.3\n2013.4166667,18.5,2175.7440000000001,3,24.9633,121.51242999999999,28.1\n2013,13.7,4082.0149999999999,0,24.941549999999999,121.50381,15.4\n2012.6666667,5.6,90.456059999999994,9,24.974329999999998,121.5431,50\n2013.25,18.8,390.96960000000001,7,24.979230000000001,121.53986,40.6\n2013,8.1,104.81010000000001,5,24.966740000000001,121.54067000000001,52.5\n2013.5,6.5,90.456059999999994,9,24.974329999999998,121.5431,63.9"};
+</script><script>
+// Edit this file to customize the course and assignment.
+const course='AIM100  /  Machine learning'
+const models=['Linear regression','Decision Forest Regression','Poisson Regression','Neural Network Regression','Fast Forest Quantile Regression']
+const lessons={
+ Automobiles:{target:'price',features:['engine-size','horsepower','curb-weight','highway-mpg'],unit:'USD'},
+ 'Real estate':{target:'Y house price of unit area',features:['house-age','distance-to-MRT','stores'],unit:'10,000 NT$ per ping'}
+}
+const guideText=`
+<h2>Build a price predictor</h2>
+<p>Start with an empty canvas. Drag blocks from the list, or select one and click where it should go. Drag a placed block by its body to move it. Arrows point in the direction data travels. Match the names beside the sockets. For example, connect Training on Split data to Training on Train model, and Test to Test on Score model. Click or drag from a socket or its label. The matching socket lights up in green. Click a line to remove it. Select a block to change its settings.</p>
+<h3>1 &nbsp; Guided investigation</h3>
+<ol>
+<li>Add Dataset and preview Automobiles. Each row describes one vehicle. Find price and look for blanks.</li>
+<li>Connect Dataset → Select columns. Predict price using engine-size, horsepower, curb-weight and highway-mpg. Why would including price as an input make this test meaningless?</li>
+<li>Connect Select columns → Clean rows → Split data. Keep all predictors checked in Clean rows. Open View removed rows to see which values are missing. Reserve 30% for testing.</li>
+<li>Add Algorithm and choose Linear regression. Connect Algorithm and the training output of Split data to Train model. The algorithm is a recipe. Training estimates the coefficients in <i>price = intercept + b₁ × feature₁ + …</i> by minimizing the sum of squared training errors.</li>
+<li>Connect Train model and the test output of Split data to Score model. Connect Score model → Evaluate. Keep the default training settings, select MAE and RMSE in Score model, then run the workflow. Reopen the charts from Evaluate model.</li>
+<li>Inspect three prices. MAE averages |actual − prediction| over <b>all</b> test rows. A $500 underestimate and a $500 overestimate both contribute $500.</li>
+</ol>
+<h3>2 &nbsp; Compare and explain</h3>
+<p>Run Decision Forest Regression with the same inputs. It averages predictions from many trees. Record three actual and predicted prices, compare MAE values and answer the reflection questions in your lab document. Save the project separately to reopen it.</p>
+<h3>3 &nbsp; Independent build</h3>
+<p>Clear the canvas. Rebuild with Real estate or a teacher-provided CSV. Pick a numeric target, exclude IDs and choose useful predictors. For insurance use charges, for cancer use TARGET_deathRate. Choose 50–80% for training and compare two algorithms. Record your choices and results in your lab document. Save this workflow as a separate project. Compare errors only within the same target and units.</p>
+<p>All processing stays in this tab. Save before refreshing. Projects contain imported data. Only use files you are allowed to share.</p><p><small>Data attribution</small></p>
+<p>J. Schlimmer (1985), Automobile, UCI, doi.org/10.24432/C5B01C. I. Yeh (2018), Real Estate Valuation, UCI, doi.org/10.24432/C5J30W. Both under CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Headers simplified, missing markers converted to blanks, property ID omitted.</p>
+`
+
+</script><script>
+// Pure functions. No network, storage or DOM dependencies.
+function check(ok,message){if(!ok)throw Error(message)}
+function parseCSV(s){
+ check(typeof s==='string'&&s.length<=2000000,'Use a CSV under 2 MB.')
+ const all=[];let row=[],v='',quoted=false
+ s=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')+'\n'
+ for(let i=0;i<s.length;i++){
+  let c=s[i]
+  if(c==='"'){
+   if(quoted&&s[i+1]==='"'){v+='"';i++}
+   else quoted=!quoted
+  }else if(!quoted&&(c===','||c==='\n')){
+   row.push(v.trim());v=''
+   if(c==='\n'){if(row.some(Boolean))all.push(row);row=[]}
+  }else v+=c
+ }
+ const h=all.shift()
+ check(!quoted&&h&&h.length>=2&&h.length<=100&&h.every(Boolean)&&new Set(h).size===h.length,'Provide 2–100 unique column names in row one and check quotation marks.')
+ check(all.length>=5&&all.length<=10000&&all.every(r=>r.length===h.length),'Use 5–10,000 complete CSV records with consistent column counts.')
+ const rows=all.map(r=>r.map(x=>/^(\?|NA|N\/A|null|nan)?$/i.test(x)?null:x))
+ const numeric=h.map((_,j)=>rows.some(r=>r[j]!=null)&&rows.every(r=>r[j]==null||Number.isFinite(+r[j])))
+ check(numeric.includes(true),'Choose data with a numeric target.')
+ return {h,rows,numeric}
+}
+function shuffle(rows,seed=42){
+ const a=rows.slice()
+ for(let i=a.length-1;i;i--){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  let j=Math.floor(seed/4294967296*(i+1));[a[i],a[j]]=[a[j],a[i]]
+ }
+ return a
+}
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length
+// Modified Gram-Schmidt QR with reorthogonalization and dependent columns skipped.
+function linear(X,y){
+ const Q=[],R=[],ids=[]
+ for(let j=0;j<X[0].length;j++){
+  let v=X.map(r=>r[j]),col=Q.map(()=>0)
+  for(let pass=0;pass<2;pass++)Q.forEach((q,i)=>{
+   const d=dot(q,v);col[i]+=d;v=v.map((x,k)=>x-d*q[k])
+  })
+  const norm=Math.sqrt(dot(v,v))
+  if(norm<1e-8)continue
+  Q.push(v.map(x=>x/norm));ids.push(j);R.push([...col,norm])
+ }
+ check(Q.length<X.length,'Select fewer features or increase training rows.')
+ const b=Q.map(q=>dot(q,y))
+ for(let i=b.length-1;i>=0;i--){
+  for(let k=i+1;k<b.length;k++)b[i]-=R[k][i]*b[k]
+  b[i]/=R[i][i]
+ }
+ return x=>dot(b,ids.map(j=>x[j]))
+}
+function experiment(data,c){
+ let {rows,numeric,h}=data,{target,features,pct,model}=c
+ check(numeric[target]&&features.length&&!features.includes(target)&&features.every(i=>Number.isInteger(i)&&h[i]),'Select a numeric target and at least one different predictor.')
+ check(Number.isInteger(pct)&&pct>=50&&pct<=80,'Train on 50–80% of rows.')
+ const {keep}=partitionRows(data,c)
+ const params=parameters(model,c.settings?.[model])
+ if(model==='Poisson Regression')check(keep.every(o=>+o.r[target]>=0),'Poisson regression needs nonnegative targets.')
+ check(keep.length>=5,'Too few complete rows. Change your columns.')
+ const a=shuffle(keep),n=Math.floor(pct*a.length/100),train=a.slice(0,n),test=a.slice(n)
+ const enc=[]
+ for(const j of features){
+  const v=train.map(o=>o.r[j]).filter(t=>t!=null)
+  check(v.length,'No training values for '+h[j]+'. Check it in Clean rows or remove it.')
+  if(numeric[j]){
+   const m=mean(v.map(Number)),sd=Math.sqrt(mean(v.map(t=>(t-m)**2)))||1
+   const offset=model==='Linear regression'&&params.intercept==='No'?0:m
+   enc.push(r=>((r[j]??m)-offset)/sd)
+  }else{
+   const levels=[...new Set(v)]
+   check(levels.length<=30,'Remove high-cardinality text or IDs: '+h[j])
+   const counts=new Map()
+   v.forEach(t=>counts.set(t,(counts.get(t)||0)+1))
+   const mode=levels.reduce((a,b)=>counts.get(a)>=counts.get(b)?a:b)
+   levels.slice(1).forEach(t=>enc.push(r=>+((r[j]??mode)===t)))
+  }
+ }
+ check(enc.length<=100,'Use fewer columns or categories (100 encoded predictors maximum).')
+ const vector=r=>[1,...enc.map(f=>f(r))],X=train.map(o=>vector(o.r)),y=train.map(o=>+o.r[target])
+ const predict=fitRegression(X,y,model,params)
+ const scores=test.map(({r,id})=>{
+  const actual=+r[target],pred=predict(vector(r))
+  check(Number.isFinite(pred),'Numeric overflow. Check your values.')
+  return [id,actual,pred,Math.abs(actual-pred)]
+ })
+ const metrics=regressionMetrics(scores)
+ check(Object.values(metrics).every(v=>v===null||Number.isFinite(v)),'Scale down extreme values before training.')
+ return {scores,n,removed:rows.length-a.length,mae:metrics.MAE,metrics}
+}
+
+// Each control has a label and a small set of classroom-friendly values (default first).
+const treeSettings={
+ trees:['Number of trees',24,8,48],
+ depth:['Maximum depth',6,3,9],
+ leaf:['Minimum rows per leaf',3,1,6]
+}
+const regressors={
+ 'Linear regression':{
+  help:'Fit a line or plane. A larger ridge penalty shrinks coefficients. Zero gives ordinary least squares.',
+  fields:{ridge:['Ridge penalty',0,0.1,1,10,100],intercept:['Fit intercept','Yes','No']}
+ },
+ 'Decision Forest Regression':{
+  help:'Average predictions from trees trained on different samples. Deeper trees can fit more detail.',
+  fields:treeSettings
+ },
+ 'Poisson Regression':{
+  help:'Use a log link for nonnegative targets. This model is designed for counts. On prices it is a positive-mean experiment.',
+  fields:{steps:['Optimization steps',100,25,200],penalty:['L2 penalty',0.01,0,0.1,1]}
+ },
+ 'Neural Network Regression':{
+  help:'Learn nonlinear relationships with one hidden layer. Each epoch makes one pass over training examples.',
+  fields:{width:['Hidden neurons',8,4,16],epochs:['Epochs',60,20,120],rate:['Learning rate',0.01,0.001,0.03]}
+ },
+ 'Fast Forest Quantile Regression':{
+  help:'Estimate a percentile from the training rows in matching leaves. Choose 0.5 for the median or 0.9 for a high estimate.',
+  fields:{quantile:['Quantile',0.5,0.1,0.25,0.75,0.9],...treeSettings}
+ }
+}
+function parameters(model,settings={}){
+ check(Object.hasOwn(regressors,model),'Select a regression algorithm.')
+ return Object.fromEntries(Object.entries(regressors[model].fields).map(([key,[label,...values]])=>{
+  const value=settings[key]??values[0]
+  check(values.includes(value),'Check '+label)
+  return [key,value]
+ }))
+}
+function randomStream(){
+ let s=127
+ return ()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296)
+}
+// Bootstrap each tree. At every node search a random subset of predictors for a squared-error split.
+function forest(X,y,h){
+ const rand=randomStream(),N=X.length,P=X[0].length-1
+ const cols=Array.from({length:P},(_,j)=>j+1)
+ function grow(ids,depth){
+  const targets=ids.map(i=>y[i]),m=mean(targets)
+  const leaf=()=>({targets,m})
+  if(!depth||ids.length<2*h.leaf||targets.every(t=>t===targets[0]))return leaf()
+  const candidates=cols.slice()
+  let best=null,gain=0
+  for(let f=0;f<Math.ceil(Math.sqrt(P));f++){
+   const j=candidates.splice(Math.floor(rand()*candidates.length),1)[0]
+   const sorted=ids.slice().sort((a,b)=>X[a][j]-X[b][j])
+   let sum=0
+   for(let k=1;k<=ids.length-h.leaf;k++){
+    sum+=y[sorted[k-1]]-m
+    const limit=X[sorted[k-1]][j]
+    if(k<h.leaf||limit===X[sorted[k]][j])continue
+    const score=sum*sum*(1/k+1/(ids.length-k))
+    if(score>gain){gain=score;best={j,limit,sorted,k}}
+   }
+  }
+  if(!best)return leaf()
+  const {j,limit,sorted,k}=best
+  return {j,limit,left:grow(sorted.slice(0,k),depth-1),right:grow(sorted.slice(k),depth-1)}
+ }
+ const trees=Array.from({length:h.trees},()=>grow(Array.from({length:N},()=>Math.floor(rand()*N)),h.depth))
+ return x=>{
+  const leaves=trees.map(t=>{
+   while(t.left)t=x[t.j]<=t.limit?t.left:t.right
+   return t
+  })
+  if(!h.quantile)return mean(leaves.map(l=>l.m))
+  // Each tree has equal weight, shared among the observations in its terminal node.
+  const weights=new Map()
+  for(const {targets} of leaves)for(const v of targets)weights.set(v,(weights.get(v)||0)+1/targets.length)
+  const keys=[...weights.keys()].sort((a,b)=>a-b)
+  let left=h.quantile*trees.length
+  for(const v of keys)if((left-=weights.get(v))<=1e-10)return v
+  return keys.at(-1)
+ }
+}
+// Optimize scaled Poisson negative log likelihood with a backtracking line search.
+function poisson(X,y,h){
+ const scale=mean(y)
+ if(!scale)return ()=>0
+ const z=y.map(t=>t/scale)
+ let b=X[0].map(()=>0),rate=1
+ const loss=w=>mean(X.map((x,i)=>{const v=dot(x,w);return Math.exp(v)-z[i]*v}))+h.penalty*dot(w.slice(1),w.slice(1))/2
+ let current=loss(b)
+ for(let step=0;step<h.steps;step++){
+  const g=b.map((v,j)=>j?h.penalty*v:0)
+  X.forEach((x,i)=>{
+   const d=(Math.exp(dot(x,b))-z[i])/X.length
+   for(let j=0;j<x.length;j++)g[j]+=d*x[j]
+  })
+  if(dot(g,g)<1e-14)break
+  for(;rate>1e-12;rate/=2){
+   const w=b.map((v,j)=>v-rate*g[j]),next=loss(w)
+   if(next<current){b=w;current=next;rate*=1.2;break}
+  }
+  if(rate<=1e-12)break
+ }
+ return x=>scale*Math.exp(dot(x,b))
+}
+function neural(X,y,h){
+ const rand=randomStream(),center=mean(y),sd=Math.sqrt(mean(y.map(t=>(t-center)**2)))||1
+ const W=Array.from({length:h.width},()=>X[0].map(()=>(2*rand()-1)/Math.sqrt(X[0].length)))
+ const out=W.map(()=>(2*rand()-1)/Math.sqrt(h.width))
+ let bias=0
+ const hidden=x=>W.map(w=>Math.tanh(dot(w,x)))
+ for(let epoch=0;epoch<h.epochs;epoch++){
+  const rate=h.rate/(1+epoch/h.epochs)
+  for(let i=0;i<X.length;i++){
+   const x=X[i],a=hidden(x),err=bias+dot(out,a)-(y[i]-center)/sd
+   const d=rate*Math.max(-5,Math.min(5,err))
+   bias-=d
+   for(let k=0;k<a.length;k++){
+    const grad=d*out[k]*(1-a[k]*a[k])
+    out[k]-=d*a[k]
+    for(let j=0;j<x.length;j++)W[k][j]-=grad*x[j]
+   }
+  }
+ }
+ return x=>center+sd*(bias+dot(out,hidden(x)))
+}
+function fitRegression(X,y,model,h){
+ if(model==='Linear regression'){
+  const withBias=h.intercept==='Yes'
+  const inputs=withBias?X.slice():X.map(x=>x.slice(1)),labels=y.slice()
+  if(h.ridge)for(let j=+withBias;j<inputs[0].length;j++){
+   inputs.push(inputs[0].map((_,k)=>k===j?Math.sqrt(h.ridge):0))
+   labels.push(0)
+  }
+  const fit=linear(inputs,labels)
+  return x=>fit(withBias?x:x.slice(1))
+ }
+ if(model==='Poisson Regression')return poisson(X,y,h)
+ if(model==='Neural Network Regression'){
+  check(h.width*h.epochs*X.length*X[0].length<90000000,'Reduce epochs, hidden neurons or predictors for this dataset.')
+  return neural(X,y,h)
+ }
+ return forest(X,y,h)
+}
+function partitionRows(data,c){
+ const required=[c.target,...(c.clean??c.features)],keep=[],removed=[]
+ data.rows.forEach((r,i)=>(required.some(j=>r[j]==null)?removed:keep).push({r,id:i+1}))
+ return {keep,removed}
+}
+function regressionMetrics(scores){
+ const avg=mean(scores.map(r=>r[1])),mse=mean(scores.map(r=>r[3]**2))
+ const variance=mean(scores.map(r=>(r[1]-avg)**2))
+ return {MAE:mean(scores.map(r=>r[3])),RMSE:Math.sqrt(mse),MSE:mse,'R²':variance?1-mse/variance:null}
+}
+
+if(typeof module!=='undefined')module.exports={parseCSV,experiment,shuffle,partitionRows,parameters,regressionMetrics,regressors}
+
+</script><script>
+const metricNames={MAE:'Mean absolute error',RMSE:'Root mean squared error',MSE:'Mean squared error','R²':'Coefficient of determination'}
+const metricValue=(key,v)=>v==null?'Undefined':key==='R²'?v.toFixed(3):fmt(v)
+function checklist(id,title,indices,values,counts){
+ return '<div class="check-head"><b>'+title+'</b><span>'+values.length+' of '+indices.length+'</span></div>'+
+ '<label class="all"><input type="checkbox" id="'+id+'" '+(indices.length&&indices.length===values.length?'checked':'')+'> Select all</label><div class="list">'+
+ indices.map(j=>'<label><input type="checkbox" value="'+j+'" '+(values.includes(j)?'checked':'')+'> '+esc(data.h[j])+(counts?' ('+data.rows.filter(r=>r[j]==null).length+' missing)':'')+'</label>').join('')+'</div>'
+}
+function bindChecklist(id,indices,values,update){
+ const list=$('inspector').querySelector('.list')
+ $(id).indeterminate=values.length>0&&values.length<indices.length
+ $(id).onchange=e=>update(e.target.checked?indices.slice():[])
+ list.querySelectorAll('input').forEach(box=>box.onchange=()=>{
+  const y=list.scrollTop
+  update([...list.querySelectorAll('input:checked')].map(b=>+b.value))
+  $('inspector').querySelector('.list').scrollTop=y
+ })
+}
+function removedView(){
+ const {removed}=partitionRows(data,p)
+ const columns=[p.target,...p.clean,...p.features.filter(j=>!p.clean.includes(j))]
+ let page=0
+ function show(){
+  let start=page*50
+  const body=removed.slice(start,start+50).map(({id,r})=>'<tr><td>'+id+'</td>'+columns.map(j=>r[j]!=null?'<td>'+esc(r[j])+'</td>':'<td class="'+(j===p.target||p.clean.includes(j)?'missing':'imputed')+'">'+(j===p.target||p.clean.includes(j)?'Missing':'Blank')+'</td>').join('')+'</tr>').join('')
+  modal('<small>Clean rows</small><h2>'+removed.length+' removed rows</h2>'+(removed.length?
+  '<p>Red cells marked Missing caused removal. Yellow blanks were outside your removal rule. Record numbers count from the first data row.</p><div class="scroll"><table><thead><tr><th>Record</th>'+columns.map(j=>'<th>'+esc(data.h[j])+(j===p.target?' (target)':'')+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div><div class="row"><button id="prevRows" '+(!page?'disabled':'')+'>Previous</button> '+(start+1)+'–'+Math.min(removed.length,start+50)+' of '+removed.length+' <button id="nextRows" '+(start+50>=removed.length?'disabled':'')+'>Next</button></div>':'<p>Every row has a target and values for the predictors you checked.</p>'))
+  if(removed.length){
+   $('prevRows').onclick=()=>{page--;show()}
+   $('nextRows').onclick=()=>{page++;show()}
+  }
+ }
+ show()
+}
+function trainingPanel(){
+ const h=parameters(p.model,p.settings[p.model])
+ return '<b>'+p.model+'</b>'+Object.entries(regressors[p.model].fields).map(([k,[label,...values]])=>
+ '<label>'+label+'<select data-setting="'+k+'">'+options(values,h[k])+'</select></label>').join('')+
+ '<button id="defaults">Restore defaults</button><p>'+regressors[p.model].help+'</p>'
+}
+function scoringPanel(){
+ return Object.entries(metricNames).map(([k,title])=>'<label><input type="checkbox" value="'+k+'" '+(p.metrics.includes(k)?'checked':'')+'> <b>'+k+'</b> · '+title+'</label>').join('')+
+ '<p>MAE and RMSE use the target units. RMSE gives larger errors more weight. MSE uses squared units. Lower error is better. R² is best at 1 and can be negative. It is undefined for a constant test target.</p>'
+}
+function chart(scores,residual){
+ const pairs=scores.map(([id,y,v])=>[residual?v:y,residual?y-v:v,id])
+ const xs=pairs.map(r=>r[0]),ys=pairs.map(r=>r[1])
+ const lo=residual?Math.min(...xs):Math.min(...xs,...ys)
+ const hi=(residual?Math.max(...xs):Math.max(...xs,...ys))
+ const limit=Math.max(...ys.map(Math.abs))||1
+ const minY=residual?-limit:lo,maxY=residual?limit:hi
+ const scale=(n,a,b)=>a===b?0.5:(n-a)/(b-a)
+ const x=v=>66+245*scale(v,lo,hi),y=v=>176-154*scale(v,minY,maxY)
+ const tick=n=>n.toLocaleString('en-US',{notation:'compact',maximumFractionDigits:1})
+ const title=residual?'Residuals by prediction':'Predicted vs. actual'
+ const text=(a,b,v,anchor='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'">'+v+'</text>'
+ let axes=''
+ for(const t of [0,0.5,1]){
+  axes+='<path d="M66 '+(176-154*t)+'h245" stroke="#d4e1e5"/>'
+  if(minY!==maxY||t===0.5)axes+=text(60,180-154*t,tick(minY+t*(maxY-minY)),'end')
+  if(hi!==lo||t===0.5)axes+=text(66+t*245,193,tick(lo+t*(hi-lo)))
+ }
+ const points=pairs.map(([u,v,id])=>'<circle cx="'+x(u)+'" cy="'+y(v)+'" r="3" fill="'+(residual?'#7043b1':'#08786b')+'" fill-opacity=".64"><title>Record '+id+' · '+fmt(u)+' / '+fmt(v)+'</title></circle>').join('')
+ return '<figure><b>'+title+'</b><svg viewBox="0 0 345 220" role="img" aria-label="'+title+'">'+axes+text(66,13,residual?'Actual − predicted':'Predicted','start')+text(189,214,residual?'Predicted':'Actual')+'<path d="'+(residual?'M66 99H311':'M66 176L311 22')+'" stroke="#435868" stroke-dasharray="5 3" stroke-width="1.6"/>'+points+'</svg><figcaption>'+(residual?'Above zero means the model predicted too low. Look for patterns in the errors.':'On the diagonal the prediction is exact. Points above it are overestimates.')+'</figcaption></figure>'
+}
+function evaluation(){
+ const {scores,n,removed,metrics}=result
+ const unit=p.csv==null&&lessons[p.name]?.target===data.h[p.target]?lessons[p.name].unit:'target units'
+ const title=p.name+' / '+data.h[p.target]+' ('+unit+')'
+ const head=['Record','Actual '+data.h[p.target],'Predicted '+data.h[p.target],'Absolute error']
+ const rows=scores.map(([id,...r])=>[id,...r.map(fmt)])
+ const comparison=p.history.map(([m,values])=>[m,...p.metrics.map(k=>metricValue(k,values[k]))])
+ modal('<small>Evaluate model</small><h2>'+esc(title)+'</h2><p>'+p.model+' · '+removed+' removed · '+n+' training · '+rows.length+' test rows</p>'+
+ '<div class="stats">'+p.metrics.map(k=>'<div>'+k+'<b>'+metricValue(k,metrics[k])+'</b>'+metricNames[k]+'</div>').join('')+'</div>'+
+ '<div class="charts">'+chart(scores,false)+chart(scores,true)+'</div><h3>Test predictions</h3>'+table(head,rows)+
+ '<h3>Same split comparison</h3><p>Most recent settings for each model</p>'+table(['Model',...p.metrics],comparison)+
+ '<div class="row"><select id="compare" aria-label="Compare model">'+options(models,models.find(m=>!p.history.some(r=>r[0]===m))||p.model)+'</select><button id="again">Run</button></div><div class="row result-actions"><button id="save2">Save project</button> <button id="export">Predictions CSV</button></div>')
+ $('modal').scrollTop=0
+ $('again').onclick=()=>{const old=p.model;p.model=$('compare').value;if(!run())p.model=old}
+ $('save2').onclick=$('save').onclick
+ $('export').onclick=()=>download('predictions.csv',[['Record','Actual','Predicted','Absolute error'],...scores].map(r=>r.join(',')).join('\n'),'text/csv')
+}
+
+</script><script>
+'use strict'
+const $=id=>document.getElementById(id)
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+const names=['Dataset','Select columns','Clean rows','Split data','Algorithm','Train model','Score model','Evaluate model']
+const desc=['Load one row per observation. Look for missing values and numeric targets.','Choose what to predict and which columns the model may use.','Remove rows missing any checked predictor. A missing target always removes a row. For unchecked predictors, fill blanks using the training mean or most common category.','Hold back unseen rows to check how well the model generalizes. A fixed shuffle makes comparisons repeatable.','Choose a recipe for learning a numeric outcome.','Fit the chosen algorithm using training rows only. The output is a fitted model.','Predict values for the unseen test rows. Keep actual values for comparison.','Compare actual and predicted values on the held-out test rows.']
+const paths=['M4 6C4 1 20 1 20 6S4 11 4 6V18C4 23 20 23 20 18V6M4 12C4 17 20 17 20 12','M3 4H21V20H3ZM9 4V20M15 4V20','M3 13L14 2L22 10L12 20H9ZM8 8L17 15M11 20H22','M3 12H8C15 12 11 5 18 5H21M8 12C15 12 11 19 18 19H21M18 2L21 5L18 8M18 16L21 19L18 22','M3 19L20 4M5 9H6M11 17H12M18 12H19','M12 2L22 8V16L12 22L2 16V8ZM2 8L12 14L22 8M12 14V22','M3 3H21V21H3ZM3 9H21M3 15H21M11 3V21','M4 20V12M12 20V4M20 20V8']
+const colors=[['#1875af','#e2f2ff'],['#7853bc','#f0eaff'],['#ae5915','#fff0df'],['#087864','#dcf6ea']]
+const group=i=>i===0?0:i<4?1:i<6?2:3
+const tint=i=>'--c:'+colors[group(i)][0]+';--t:'+colors[group(i)][1]
+const icon=i=>'<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="'+paths[i]+'"/></svg></div>'
+let placing=null
+// from, to, from socket, to socket, signal
+const edges=[[0,1,'r','l','Table'],[1,2,'r','l','Columns'],[2,3,'b','t','Clean data'],[3,5,'l','r','Training'],[4,5,'r','l','Algorithm'],[5,6,'b','t','Model'],[3,6,'b','r','Test'],[6,7,'l','r','Predictions']]
+const offsets={r:[214,69],l:[0,69],b:[107,112],t:[107,0]}
+let p,data,sel=null,pending=null,z=1,auto=true,drag=null,timer,result=null
+function notice(s){$('status').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('status').textContent='',4200)}
+function modal(html){$('modal').querySelector('article').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
+$('close').onclick=()=>$('modal').close()
+$('guide').onclick=()=>modal(guideText)
+$('course').textContent=course
+function source(name,csv){
+ const d=parseCSV(csv??datasets[name]),preset=csv==null?lessons[name]:null
+ let target=preset?d.h.indexOf(preset.target):d.numeric.lastIndexOf(true)
+ data=d
+ Object.assign(p,{name,csv,target,features:preset?preset.features.map(f=>d.h.indexOf(f)):[],pct:70,model:models[0],notes:[],history:[],settings:{},metrics:['MAE','RMSE']})
+ p.clean=p.features.slice()
+ result=null
+}
+function reset(){
+ p={version:1,pos:names.map(()=>null),links:edges.map(()=>false)}
+ source('Automobiles');sel=null;choose(null);auto=true;pending=null;draw()
+}
+function invalidate(){result=null;p.history=[];pending=null}
+function changeGraph(){invalidate();draw()}
+function add(i,xy){
+ if(!p.pos[i])invalidate()
+ p.pos[i]=xy
+ choose(null)
+ sel=i;pending=null;draw()
+}
+$('library').innerHTML=names.map((n,i)=>((['Input','Preparation','','','Modeling','','Results',''][i])?'<h4>'+['Input','Preparation','','','Modeling','','Results',''][i]+'</h4>':'')+'<button class="block" style="'+tint(i)+'" draggable="true">'+icon(i)+n+'</button>').join('')
+const blocks=[...document.querySelectorAll('.block')]
+blocks.forEach((el,i)=>{el.onclick=()=>choose(placing===i?null:i);el.ondragstart=e=>{choose(null);e.dataTransfer.setData('application/x-flowlab-block',i)}})
+const board=$('board'),scene=$('scene')
+function local(e){const r=scene.getBoundingClientRect();return [(e.clientX-r.left)/z,(e.clientY-r.top)/z]}
+function bound(x,y){return [Math.max(18,Math.min(2000,x)),Math.max(18,Math.min(1500,y))]}
+function choose(i){
+ placing=i
+ pending=null
+ guideSockets(null)
+ blocks.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
+ board.style.cursor=i===null?'':'crosshair'
+ notice(i===null?'':'Click the canvas to place '+names[i]+'. Esc cancels.')
+}
+function place(i,e){
+ const [x,y]=local(e)
+ add(i,within(x-107,y-56))
+}
+function within(x,y){
+ return bound(Math.min(x,parseFloat(scene.style.width)-232),Math.min(y,parseFloat(scene.style.height)-130))
+}
+board.onclick=e=>{
+ if(placing!==null&&!e.target.closest('.node,g'))place(placing,e)
+}
+board.ondragover=e=>e.preventDefault()
+board.ondrop=e=>{
+ e.preventDefault()
+ const s=e.dataTransfer.getData('application/x-flowlab-block')
+ if(/^[0-7]$/.test(s))place(+s,e)
+}
+function layout(){
+ const pts=p.pos.filter(Boolean),w=Math.max(758,...pts.map(a=>a[0]+232)),h=Math.max(520,...pts.map(a=>a[1]+130))
+ if(auto)z=Math.min(1.4,(board.clientWidth-4)/w,(board.clientHeight-4)/h)
+ z=Math.max(.32,Math.min(2,z))
+ Object.assign(scene.style,{width:Math.max(w,(board.clientWidth-4)/z)+'px',height:Math.max(h,(board.clientHeight-4)/z)+'px',zoom:z})
+}
+new ResizeObserver(layout).observe(board)
+$('fit').onclick=()=>{auto=true;layout()}
+for(let k of ['plus','minus'])$(k).onclick=()=>{auto=false;z+=k==='plus'?.12:-.12;layout()}
+function point(k,end){
+ const edge=edges[k],xy=p.pos[edge[end]],off=offsets[edge[end+2]]
+ return xy.map((v,i)=>v+off[i])
+}
+function wire(k,end){
+ const [x,y]=point(k,0),[u,v]=end||point(k,1)
+ const d=edges[k][2],t=edges[k][3],a=d==='r'?48:d==='l'?-48:0,b=t==='l'?-48:t==='r'?48:0
+ return 'M'+x+' '+y+' C'+[x+a,y+(a?0:55),u+b,v-(b?0:55),u,v].join(' ')
+}
+function lines(){
+ $('lines').innerHTML=edges.map(([i,j,d,t,label],k)=>{
+  if(!p.links[k])return ''
+  return '<g data-cut="'+k+'" style="cursor:pointer"><title>Disconnect '+label+'</title><path d="'+wire(k)+'" fill="none" stroke="#688797" stroke-width="2.5"/><path d="'+wire(k)+'" fill="none" stroke="transparent" stroke-width="16"/></g>'
+ }).join('')
+}
+$('lines').onclick=e=>{let g=e.target.closest('g');if(g){p.links[g.dataset.cut]=false;changeGraph()}}
+function guideSockets(pair){
+ for(const port of $('nodes').querySelectorAll('.port')){
+  const same=pair?.k===+port.dataset.k
+  port.classList.toggle('pending',same&&pair.end===+port.dataset.end)
+  port.classList.toggle('match',same&&pair.end!==+port.dataset.end)
+ }
+}
+function targetHint({k,end}){
+ const block=edges[k][1-end],signal=edges[k][4]
+ return p.pos[block]?'Choose the '+signal+' '+(end?'output':'input')+' on '+names[block]+'.':'Add '+names[block]+' to connect '+signal+'.'
+}
+function renderNode(xy,i,subtitle){
+ if(!xy)return ''
+ const sockets=edges.flatMap((edge,k)=>{
+  const end=edge[0]===i?0:edge[1]===i?1:-1
+  if(end<0)return []
+  const side=edge[2+end], [x,y]=offsets[side]
+  const title=edge[4]+(end?' input from ':' output to ')+names[edge[1-end]]
+  const arrow=({l:['←','→'],r:['→','←'],t:['↑','↓'],b:['↓','↑']})[side][end]
+  const text=edge[4]+(i===3&&!end?' '+(k===3?p.pct:100-p.pct)+'%':'')
+  const label=side==='r'?text+' '+arrow:arrow+' '+text
+  return ['<button title="'+title+'" aria-label="'+title+'" class="port '+side+(p.links[k]?' on':'')+'" data-k="'+k+'" data-end="'+end+'" style="left:'+x+'px;top:'+y+'px"><span class="signal">'+label+'</span></button>']
+ })
+ const classes=['node',sel===i?'sel':'',sockets.length>1?'multi':'',i===3||i===6?'top-input':''].join(' ')
+ return '<div role="button" tabindex="0" class="'+classes+'" data-i="'+i+'" style="left:'+xy[0]+'px;top:'+xy[1]+'px;'+tint(i)+'">'+
+  '<div class="heading">'+icon(i)+'<div><b>'+names[i]+'</b><span>'+esc(subtitle)+'</span></div></div>'+sockets.join('')+'</div>'
+}
+function socket(k,end){
+ if(pending&&pending.k===k&&pending.end!==end){
+  p.links[k]=true;pending=null;sel=edges[k][1];changeGraph();return
+ }
+ if(pending&&pending.k!==k){notice(targetHint(pending));return}
+ pending=pending?null:{k,end}
+ draw()
+}
+function draw(){
+ $('name').textContent=p.name+' / Regression'
+ let subtitles=[data.rows.length+' rows',p.features.length+' predictors','Drop missing',p.pct+' / '+(100-p.pct),p.model,'Fit on train','Predict on test',result?p.metrics[0]+' '+metricValue(p.metrics[0],result.metrics[p.metrics[0]]):'View results']
+ $('nodes').innerHTML=p.pos.map((xy,i)=>renderNode(xy,i,subtitles[i])).join('')
+ guideSockets(pending)
+ blocks.forEach((b,i)=>b.style.opacity=p.pos[i]?'.62':'1')
+ let n=p.pos.filter(Boolean).length,l=p.links.filter(Boolean).length
+ $('count').textContent=n+' / 8 blocks  ·  '+l+' / 8 connections'
+ const next=edges.findIndex((e,k)=>!p.links[k])
+ const hint=pending?targetHint(pending):next<0?'Ready. Run your workflow to inspect test predictions.':!p.pos[0]?'Start by adding Dataset.':!p.pos[edges[next][0]]?'Add '+names[edges[next][0]]+'.':!p.pos[edges[next][1]]?'Add '+names[edges[next][1]]+'.':'Connect '+names[edges[next][0]]+' → '+names[edges[next][1]]+' ('+edges[next][4]+').'
+ $('progress').innerHTML='<small>Workflow progress</small><progress value="'+(n+l)+'" max="16"></progress><p>'+hint+'</p>'
+ layout();lines();inspect()
+}
+
+$('nodes').onpointerdown=e=>{
+ if(e.button!==0)return
+ if(placing!==null)choose(null)
+ const node=e.target.closest('.node');if(!node)return
+ const port=e.target.closest('.port'),i=+node.dataset.i
+ drag={i,port,xy:local(e),orig:p.pos[i],node}
+}
+document.addEventListener('pointermove',e=>{
+ if(!drag)return
+ const {i,port,xy,orig,node}=drag,[x,y]=local(e),dx=x-xy[0],dy=y-xy[1]
+ if(Math.hypot(dx,dy)<5&&!drag.moved)return
+ if(port&&!drag.moved)guideSockets({k:+port.dataset.k,end:+port.dataset.end})
+ drag.moved=true
+ if(port){
+  let [u,v]=point(+port.dataset.k,+port.dataset.end)
+  lines();$('lines').insertAdjacentHTML('beforeend','<path d="M'+u+' '+v+' L'+x+' '+y+'" stroke="#117968" stroke-width="3" stroke-dasharray="6 4" pointer-events="none"/>')
+ }else{
+  let [u,v]=within(orig[0]+dx,orig[1]+dy);p.pos[i]=[u,v]
+  node.style.left=u+'px';node.style.top=v+'px';lines()
+ }
+})
+document.addEventListener('pointerup',e=>{
+ if(!drag)return
+ const {i,port,moved}=drag;drag=null
+ if(port){
+  const k=+port.dataset.k,end=+port.dataset.end
+  if(!moved)return socket(k,end)
+  const other=document.elementFromPoint(e.clientX,e.clientY)?.closest('.port')
+  pending={k,end}
+  if(other&&+other.dataset.k===k&&+other.dataset.end!==end)return socket(k,1-end)
+  notice(targetHint(pending));pending=null
+ }else{sel=i;pending=null}
+ draw()
+})
+document.onpointercancel=()=>{drag=null;draw()}
+$('nodes').onkeydown=e=>{
+ if(e.key==='Enter'||e.key===' '){
+  e.preventDefault()
+  if(e.target.matches('.port'))socket(+e.target.dataset.k,+e.target.dataset.end)
+  else {sel=+e.target.dataset.i;pending=null;draw()}
+ }
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&placing!==null)choose(null);if(e.key==='Escape'&&pending){pending=null;draw()}})
+function options(list,val){return list.map(x=>'<option value="'+esc(x)+'" '+(val===x?'selected':'')+'>'+esc(x)+'</option>').join('')}
+function inspect(){
+ const el=$('inspector'),i=sel
+ if(i==null){el.innerHTML='<h2>Predict a price</h2><p>Build a regression workflow from eight blocks. Train on some rows, then test on rows the model has never seen.</p><div class="tip">Drag a block anywhere or select a block and click the canvas. Connect two sockets with a drag or two clicks.</div><button id="start" class="primary">Add Dataset</button><button id="read">Read lab guide</button>';$('start').onclick=()=>choose(0);$('read').onclick=$('guide').onclick;return}
+ const n=partitionRows(data,p).keep.length
+ const predictors=data.h.map((_,j)=>j).filter(j=>j!==p.target)
+ let body=[
+ '<label>Source<select id="src">'+options([...Object.keys(datasets),...(p.csv!=null?[p.name]:[])],p.name)+'</select></label><button id="upload">Import CSV</button><button id="preview">Preview data</button><p>'+data.rows.length+' rows × '+data.h.length+' columns</p>',
+ '<label>Target<select id="target">'+data.h.map((h,j)=>data.numeric[j]?'<option value="'+j+'" '+(p.target===j?'selected':'')+'>'+esc(h)+'</option>':'').join('')+'</select></label>'+checklist('allFeatures','Predictors',predictors,p.features),
+ '<div class="tip">'+(data.rows.length-n)+' removed · '+n+' retained</div><button id="removed">View removed rows</button>'+checklist('allClean','Check for blanks',p.features,p.clean,true),
+ '<label>Train '+p.pct+'% &nbsp; / &nbsp; Test '+(100-p.pct)+'%<input id="pct" type="range" value="'+p.pct+'" min="50" max="80"></label><div class="tip">'+Math.floor(p.pct*n/100)+' training · '+(n-Math.floor(p.pct*n/100))+' test</div>',
+ '<select id="model" aria-label="Algorithm">'+options(models,p.model)+'</select><p>'+regressors[p.model].help+'</p>',
+ trainingPanel(),
+ scoringPanel(),
+ '<button class="primary" id="evaluate">'+(result?'View results':'Run and view results')+'</button>'
+ ][i]
+ const related=edges.map((e,k)=>e.slice(0,2).includes(i)?k:-1).filter(k=>k>=0)
+ el.innerHTML='<h3>'+names[i]+'</h3><p>'+desc[i]+'</p>'+body+'<h4>Connections</h4>'+related.map(k=>{
+  const [a,b,,,signal]=edges[k],other=a===i?b:a
+  return '<button data-link="'+k+'" '+(p.pos[other]?'':'disabled')+'>'+(p.links[k]?'Unlink ':'Link ')+signal.toLowerCase()+(a===i?' → ':' ← ')+names[other]+'</button>'
+ }).join('')+'<button id="remove" class="danger">Remove block</button>'
+ el.querySelectorAll('[data-link]').forEach(b=>b.onclick=()=>{let k=b.dataset.link;p.links[k]=!p.links[k];changeGraph()})
+ $('remove').onclick=()=>{p.pos[i]=null;related.forEach(k=>p.links[k]=false);sel=null;changeGraph()}
+ if(i===0){
+  $('src').onchange=e=>{source(e.target.value);draw()}
+  $('upload').onclick=()=>$('file').click()
+  $('preview').onclick=()=>modal('<h2>'+esc(p.name)+'</h2><p>First 20 rows · missing values shown as —</p>'+table(data.h,data.rows.slice(0,20)))
+ }
+ if(i===1){
+  function selectFeatures(next){
+   p.clean=next.filter(j=>p.clean.includes(j)||!p.features.includes(j))
+   p.features=next
+   changeGraph()
+  }
+  $('target').onchange=e=>{p.target=+e.target.value;selectFeatures(p.features.filter(j=>j!==p.target))}
+  bindChecklist('allFeatures',predictors,p.features,selectFeatures)
+ }
+ if(i===2){
+  bindChecklist('allClean',p.features,p.clean,next=>{p.clean=next;changeGraph()})
+  $('removed').onclick=removedView
+ }
+ if(i===3){
+  $('pct').oninput=e=>{e.target.parentElement.firstChild.nodeValue='Train '+e.target.value+'% / Test '+(100-e.target.value)+'%'}
+  $('pct').onchange=e=>{p.pct=+e.target.value;changeGraph()}
+ }
+ if(i===5){
+  function setParams(h){
+   p.settings[p.model]=h
+   p.history=p.history.filter(r=>r[0]!==p.model)
+   result=null;draw()
+  }
+  el.querySelectorAll('[data-setting]').forEach(control=>control.onchange=()=>{
+   const k=control.dataset.setting
+   const v=regressors[p.model].fields[k].slice(1).find(x=>String(x)===control.value)
+   setParams({...parameters(p.model,p.settings[p.model]),[k]:v})
+  })
+  $('defaults').onclick=()=>setParams({})
+ }
+ if(i===6)el.querySelectorAll('input').forEach(box=>box.onchange=()=>{
+  const selected=[...el.querySelectorAll('input:checked')].map(b=>b.value)
+  if(!selected.length){box.checked=true;notice('Keep at least one metric selected.');return}
+  p.metrics=selected;draw()
+ })
+ if(i===7)$('evaluate').onclick=()=>result?evaluation():run()
+ if(i===4)$('model').onchange=e=>{p.model=e.target.value;result=null;draw()}
+}
+function table(head,rows){
+ return '<div class="scroll"><table><thead><tr>'+head.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function download(name,body,type='text/plain'){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function run(){
+ try{
+  check(p.links.every(Boolean),'Finish the connections first. See Workflow progress.')
+  result=experiment(data,p)
+  p.history=p.history.filter(r=>r[0]!==p.model);p.history.push([p.model,result.metrics])
+  sel=7;draw();evaluation()
+  return true
+ }catch(e){
+  if($('modal').open)alert(e.message)
+  else notice(e.message)
+  return false
+ }
+}
+$('run').onclick=run
+$('save').onclick=()=>download('FlowLab-project.json',JSON.stringify(p),'application/json')
+$('open').onclick=()=>$('project').click()
+function clearCanvas(){
+ if(p.pos.some(Boolean)&&!confirm('Replace the current workflow? Save first if needed.'))return
+ reset()
+}
+$('clear').onclick=()=>clearCanvas()
+
+function validate(q){
+ const valid=ok=>check(ok,'Invalid FlowLab project.')
+ valid(q.version===1&&typeof q.name==='string'&&(typeof q.csv==='string'||(q.csv==null&&Object.hasOwn(datasets,q.name))))
+ const d=parseCSV(q.csv??datasets[q.name])
+ valid(Array.isArray(q.pos)&&q.pos.length===8&&q.pos.every(x=>x===null||(Array.isArray(x)&&x.length===2&&x.every(Number.isFinite)&&bound(...x).every((a,i)=>a===x[i]))))
+ valid(Array.isArray(q.links)&&q.links.length===8&&q.links.every((x,k)=>typeof x==='boolean'&&(!x||edges[k].slice(0,2).every(i=>q.pos[i]))))
+ valid(Number.isInteger(q.target)&&d.numeric[q.target]&&Array.isArray(q.features)&&new Set(q.features).size===q.features.length&&q.features.every(j=>Number.isInteger(j)&&d.h[j]&&j!==q.target))
+ if(['Nearest neighbors','Mean baseline'].includes(q.model)){
+  q.model=models[0];q.history=[]
+  notice('Legacy algorithm unavailable. Linear regression selected. Run again.')
+ }
+ valid(models.includes(q.model)&&Number.isInteger(q.pct)&&q.pct>=50&&q.pct<=80)
+ q.clean??=q.features.slice()
+ q.metrics??=['MAE','RMSE']
+ valid(Array.isArray(q.clean)&&new Set(q.clean).size===q.clean.length&&q.clean.every(j=>q.features.includes(j)))
+ valid(Array.isArray(q.metrics)&&q.metrics.length&&new Set(q.metrics).size===q.metrics.length&&q.metrics.every(k=>typeof k==='string'&&Object.hasOwn(metricNames,k)))
+ q.settings=Object.fromEntries(models.map(m=>[m,parameters(m,q.settings?.[m])]))
+ valid(Array.isArray(q.history)&&q.history.length<=models.length)
+ const prior=[...new Set(q.history.map(row=>row?.[0]).filter(m=>models.includes(m)))]
+ q.history=q.links.every(Boolean)?prior.map(model=>[model,experiment(d,{...q,model}).metrics]):[]
+ return d
+}
+for(const id of ['file','project'])$(id).onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(!file)return
+ try{
+  check(file.size<=(id==='file'?2000000:10000000),'File too large.')
+  const s=await file.text()
+  if(id==='project'){
+   const q=JSON.parse(s),d=validate(q)
+   if(p.pos.some(Boolean)&&!confirm('Replace your current work with this saved project?'))return
+   choose(null);p=q;data=d;auto=true;sel=null;result=null
+  }else{
+   if(!confirm('Use this CSV and reset column choices and results?'))return
+   source('CSV · '+file.name,s);sel=p.pos[1]?1:0
+  }
+  pending=null;draw()
+ }catch(err){notice(err.message)}
+}
+reset()
+
+
+
+</script>
+</body></html>
+
+<!--
+MIT License
+
+Copyright (c) 2026 FlowLab contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
